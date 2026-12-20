@@ -73,7 +73,7 @@ export default function AskPanel({ open, onClose, pid }: { open: boolean; onClos
     setMsgs((m) => [...m, { role: "assistant", content: "", via: "connecting" }]);
     try {
       let text = "";
-      for await (const { piece, model } of streamAI(q, history, contextFor(pf, ai), ai?.models_available || [], key)) {
+      for await (const { piece, model } of streamAI(q, history, contextFor(pf, ai), [...Object.keys(ai?.models_used || {}), ...(ai?.models_available || [])], key)) {
         text += piece;
         setMsgs((m) => [...m.slice(0, -1), { role: "assistant", content: text, via: model }]);
       }

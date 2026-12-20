@@ -384,9 +384,9 @@ def main(argv=None) -> int:
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     ai_out = dict(generated_at=generated, brief=brief, reviews=reviews,
                   breaks=dict(model=break_model, notes=break_notes),
-                  models_available=[m["id"] for m in getattr(client, "models", [])][:8],
+                  models_available=[m["id"] for m in getattr(client, "models", []) if m["id"] not in getattr(client, "dead", set())][:8],
                   models_used=getattr(client, "used", {}), calls=getattr(client, "calls", 0),
-                  status="live" if getattr(client, "available", False) else f"rules ({client.error})")
+                  status=("live" if getattr(client, "used", {}) else "rules (no free model answered)") if getattr(client, "available", False) else f"rules ({client.error})")
 
     # --- exports -------------------------------------------------------------
     sizes = {}

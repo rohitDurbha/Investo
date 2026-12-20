@@ -20,13 +20,23 @@ import requests
 log = logging.getLogger(__name__)
 
 API = "https://openrouter.ai/api/v1"
-# Preference order, matched as substrings against the live free model list.
-PREFERRED = [
-    "deepseek/deepseek-chat-v3", "deepseek/deepseek-v3", "deepseek/deepseek-r1",
-    "qwen/qwen3-235b", "meta-llama/llama-4-maverick", "openai/gpt-oss-120b",
-    "z-ai/glm-4.5", "moonshotai/kimi-k2", "google/gemini-2.0-flash", "google/gemma-3-27b",
-    "meta-llama/llama-3.3-70b", "mistralai/mistral-small", "qwen/qwen3", "deepseek",
-]
+# Families are matched as substrings against the live free model list, best first.
+# The free catalogue changes often, so ranking also looks at size hints and context length.
+FAMILIES = ["deepseek", "qwen3", "kimi", "glm", "nemotron", "gpt-oss", "llama-4", "qwen", "llama-3.3",
+            "gemini", "gemma", "mistral", "hermes", "intellect"]
+SKIP = ["toolcall", "guard", "embed", "rerank", "tts", "whisper", "image", "audio", "moderation"]
+SIZE_WORDS = {"ultra": 400, "large": 200, "super": 120, "pro": 100, "medium": 50, "flash": 30,
+              "lightning": 10, "mini": 8, "small": 8, "nano": 4, "tiny": 2}
+
+
+def size_hint(mid: str) -> float:
+    nums = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)b(?![a-z])", mid.lower())]
+    if nums:
+        return max(nums)
+    for w, v in SIZE_WORDS.items():
+        if w in mid.lower():
+            return v
+    return 30.0
 
 
 def api_key() -> str:
@@ -48,14 +58,17 @@ def free_models(key: str) -> list[dict]:
             zero = float(pr.get("prompt", 1)) == 0 and float(pr.get("completion", 1)) == 0
         except (TypeError, ValueError):
             zero = False
-        if mid.endswith(":free") and zero and "text" in str(m.get("architecture", {}).get("output_modalities", ["text"])):
-            out.append(dict(id=mid, name=m.get("name", mid), context=m.get("context_length", 0)))
+        if not (mid.endswith(":free") and zero) or any(b in mid.lower() for b in SKIP):
+            continue
+        if "text" not in str((m.get("architecture") or {}).get("output_modalities", ["text"])):
+            continue
+        out.append(dict(id=mid, name=m.get("name", mid), context=m.get("context_length") or 0))
 
     def rank(m):
-        for i, p in enumerate(PREFERRED):
-            if p in m["id"]:
-                return (i, -m["context"])
-        return (len(PREFERRED), -m["context"])
+        mid = m["id"].lower()
+        fam = next((i for i, f in enumerate(FAMILIES) if f in mid), len(FAMILIES))
+        alias = 1 if mid.startswith("~") else 0
+        return (alias, fam, -size_hint(mid), -m["context"])
 
     return sorted(out, key=rank)
 
@@ -66,7 +79,8 @@ class Client:
         self.models: list[dict] = []
         self.used: dict[str, int] = {}
         self.calls = 0
-        self.max_calls = 12
+        self.max_calls = 30  # far below the free daily allowance
+        self.dead: set[str] = set()
         self.error = ""
         if self.key:
             try:
@@ -84,12 +98,17 @@ class Client:
     def chat(self, system: str, user: str, max_tokens: int = 900) -> tuple[str, str] | None:
         if not self.available:
             return None
-        for m in self.models[:6]:
-            if self.calls >= self.max_calls:
+        tried = 0
+        for m in list(self.models):
+            if m["id"] in self.dead:
+                continue
+            if self.calls >= self.max_calls or tried >= 8:
                 return None
             self.calls += 1
-            body = {"model": m["id"], "max_tokens": max_tokens, "temperature": 0.4,
+            tried += 1
+            body = {"model": m["id"], "max_tokens": max(max_tokens, 3000), "temperature": 0.4,
                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    "reasoning": {"effort": "low", "exclude": True},
                     "provider": {"max_price": {"prompt": 0, "completion": 0}}}
             try:
                 r = requests.post(f"{API}/chat/completions", timeout=120, json=body, headers={
@@ -97,15 +116,21 @@ class Client:
                     "HTTP-Referer": "https://rohitdurbha.github.io/Investo/",
                     "X-Title": "Investo"})
                 if r.status_code != 200:
-                    log.warning("model %s returned %s: %s", m["id"], r.status_code, r.text[:200])
-                    time.sleep(2)
+                    log.warning("model %s returned %s: %s", m["id"], r.status_code, r.text[:160])
+                    if r.status_code in (400, 401, 403, 404):
+                        self.dead.add(m["id"])  # this model cannot serve the request at all
+                    time.sleep(3 if r.status_code == 429 else 1)
                     continue
                 js = r.json()
                 text = js["choices"][0]["message"].get("content") or ""
                 text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
                 if text:
                     self.used[m["id"]] = self.used.get(m["id"], 0) + 1
+                    # keep using the model that just worked
+                    self.models.remove(m)
+                    self.models.insert(0, m)
                     return text, m["id"]
+                log.warning("model %s returned no text", m["id"])
             except Exception as exc:
                 log.warning("model %s failed: %s", m["id"], exc)
         return None

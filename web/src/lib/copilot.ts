@@ -77,7 +77,7 @@ const DEFAULT_MODEL = "meta-llama/llama-3.3-70b-instruct:free";
 export async function* streamAI(question: string, history: { role: string; content: string }[], context: string, models: string[], key: string) {
   const proxy = (import.meta.env.VITE_AI_PROXY as string | undefined) || "";
   const url = proxy || "https://openrouter.ai/api/v1/chat/completions";
-  const model = models.find((m) => m.endsWith(":free")) || DEFAULT_MODEL;
+  const model = models.find((m) => m.endsWith(":free") && !m.startsWith("~")) || DEFAULT_MODEL;
   const body = {
     model,
     stream: true,
