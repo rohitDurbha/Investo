@@ -1,0 +1,108 @@
+name: Daily data and deploy
+
+on:
+  schedule:
+    # After the US close on weekdays (22:17 UTC), plus a late rerun once the Treasury curve settles.
+    - cron: "17 22 * * 1-5"
+    - cron: "41 2 * * 2-6"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "briefs/**"
+      - "status/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: investo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install pipeline dependencies
+        run: pip install -r requirements.txt
+
+      - name: Test the pipeline on synthetic data
+        run: python -m pytest -q tests
+
+      - name: Run the pipeline on live market data
+        id: pipe
+        continue-on-error: true
+        env:
+          OPEN_ROUTER_API_KEY: ${{ secrets.OPEN_ROUTER_API_KEY }}
+          ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
+        run: |
+          set -o pipefail
+          python -m pipeline.run --out web/public/data --brief-dir briefs 2>&1 | tee pipeline.log
+
+      - name: Fall back to the last published data
+        if: steps.pipe.outcome == 'failure'
+        run: |
+          mkdir -p web/public/data
+          base="https://rohitdurbha.github.io/Investo/data"
+          for f in meta.json market.json curve.json portfolio_growth.json portfolio_income.json portfolio_balanced.json recon.json ai.json investo.db; do
+            curl -fsSL "$base/$f" -o "web/public/data/$f" || echo "could not fetch $f"
+          done
+          test -s web/public/data/meta.json
+
+      - name: Record run status
+        if: always()
+        run: python scripts/run_status.py "${{ steps.pipe.outcome }}"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the site
+        working-directory: web
+        env:
+          VITE_AI_PROXY: ${{ vars.AI_PROXY_URL }}
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+      - name: Commit the daily brief and run status
+        if: always()
+        run: |
+          git config user.name "Rohit Durbha"
+          git config user.email "rohitdurbha@gmail.com"
+          git add briefs status 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit"
+          else
+            day=$(python -c "import json;print(json.load(open('web/public/data/meta.json'))['as_of'])" 2>/dev/null || date +%F)
+            git commit -m "Refresh market data and brief for $day"
+            git pull --rebase --autostash origin main
+            git push origin HEAD:main
+          fi
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
