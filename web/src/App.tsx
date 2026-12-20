@@ -72,7 +72,7 @@ export default function App() {
   }, [route.page, route.pid]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-clip">
       <header className="sticky top-0 z-40 border-b hairline bg-bg/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full items-center gap-4 px-4 sm:px-6 lg:gap-6 lg:px-10">
           <a href="#/p/growth/overview" className="flex items-center gap-2 text-ink" aria-label="Investo home">

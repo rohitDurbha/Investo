@@ -24,8 +24,8 @@ export function Panel({
 }) {
   const [showTable, setShowTable] = useState(false);
   return (
-    <Print className={className}>
-    <section className={`panel h-full ${pad ? "p-4 sm:p-5" : ""}`}>
+    <Print className={`min-w-0 ${className}`}>
+    <section className={`panel h-full min-w-0 ${pad ? "p-4 sm:p-5" : ""}`}>
       {(title || actions || table) && (
         <header className={`flex flex-wrap items-start justify-between gap-3 ${pad ? "" : "px-5 pt-5"} mb-3`}>
           <div className="min-w-0 max-w-[68ch]">

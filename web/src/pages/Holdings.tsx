@@ -41,7 +41,24 @@ export default function Holdings({ pf }: { pf: Portfolio }) {
           </div>
         }
       >
-        <div className="overflow-x-auto scroll-thin">
+        <ul className="divide-y divide-[var(--line)] border-t hairline md:hidden">
+          {sorted.map((x, i) => (
+            <motion.li key={x.ticker} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.5) }}>
+              <button onClick={() => open(x.ticker)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium text-ink">{x.kind === "Bond" ? x.name : x.ticker}</div>
+                  <div className="text-xs text-faint num">{pct(x.weight, 1)} of value</div>
+                </div>
+                <Sparkline data={x.spark} width={64} height={24} />
+                <div className="w-28 text-right">
+                  <div className="num text-sm text-ink">{money(x.mv)}</div>
+                  <div className={`num text-xs ${tone(x.total_pnl)}`}>{signedMoney(x.total_pnl)}</div>
+                </div>
+              </button>
+            </motion.li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto scroll-thin md:block">
           <table className="w-full min-w-[980px] text-sm">
             <thead>
               <tr className="border-b hairline">
