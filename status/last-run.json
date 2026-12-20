@@ -1,5 +1,5 @@
 {
-  "finished_at": "2026-12-20T23:37:11+00:00",
+  "finished_at": "2026-12-20T23:39:18+00:00",
   "pipeline": "success",
   "as_of": "2026-12-18",
   "synthetic": false,
@@ -10,15 +10,12 @@
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/50695109615",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/50695396607",
   "log_tail": [
-    "2026-12-20 23:33:39,930 INFO Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'",
-    "2026-12-20 23:33:43,714 INFO market: 53 tickers x 1501 days, curve from US Treasury",
-    "2026-12-20 23:33:47,671 INFO growth nav 1454223",
-    "2026-12-20 23:34:00,402 INFO income nav 485032",
-    "2026-12-20 23:34:02,387 INFO balanced nav 312011",
-    "2026-12-20 23:34:04,259 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-20 23:34:07,382 WARNING model nvidia/nemotron-3-ultra-550b-a55b:free returned 400: {\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\\"status\\\":400,\\\"title\\\":\\\"Bad Request\\\",\\\"detail\\\":\\\"Function id '948fe171-ce7a-43",
-    "2026-12-20 23:37:11,711 INFO done in 212.0s, sizes {'market.json': 581656, 'curve.json': 103728, 'portfolio_growth.json': 478023, 'portfolio_income.json': 508833, 'portfolio_balanced.json': 359628, 'recon.json': 15613, 'ai.json': 6814, 'investo.db': 5263360}"
+    "2026-12-20 23:38:35,997 INFO market: 53 tickers x 1501 days, curve from US Treasury",
+    "2026-12-20 23:38:38,185 INFO growth nav 1454223",
+    "2026-12-20 23:38:45,591 INFO income nav 485032",
+    "2026-12-20 23:38:46,604 INFO balanced nav 312011",
+    "2026-12-20 23:39:18,611 INFO done in 46.2s, sizes {'market.json': 581656, 'curve.json': 103728, 'portfolio_growth.json': 478023, 'portfolio_income.json': 508833, 'portfolio_balanced.json': 359628, 'recon.json': 15613, 'ai.json': 5095, 'investo.db': 5255168}"
   ]
 }
