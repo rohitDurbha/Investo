@@ -84,6 +84,7 @@ jobs:
 
       - name: Commit the daily brief and run status
         if: always()
+        continue-on-error: true
         run: |
           git config user.name "Rohit Durbha"
           git config user.email "rohitdurbha@gmail.com"
@@ -93,7 +94,8 @@ jobs:
           else
             day=$(python -c "import json;print(json.load(open('web/public/data/meta.json'))['as_of'])" 2>/dev/null || date +%F)
             git commit -m "Refresh market data and brief for $day"
-            git pull --rebase --autostash origin main
+            # a newer run may have written the same files, so this run's copy wins on conflict
+            git pull --rebase -X theirs origin main
             git push origin HEAD:main
           fi
 
