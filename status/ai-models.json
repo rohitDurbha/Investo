@@ -1,0 +1,6 @@
+{
+  "worked": [
+    "nvidia/nemotron-3.5-super-vl:free",
+    "recursive/flint-v1.1:free"
+  ]
+}
