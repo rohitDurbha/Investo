@@ -1,0 +1,27 @@
+{
+  "finished_at": "2026-12-20T22:46:18+00:00",
+  "pipeline": "success",
+  "as_of": "2026-12-18",
+  "synthetic": false,
+  "sources": {
+    "prices": "Yahoo Finance (yfinance)",
+    "curve": "US Treasury",
+    "second_vendor": "Alpha Vantage key not configured; Stooq unavailable",
+    "ai": "live"
+  },
+  "notes": [],
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/50690140516",
+  "log_tail": [
+    "2026-12-20 22:43:28,856 INFO market: 53 tickers x 1501 days, curve from US Treasury",
+    "2026-12-20 22:44:09,150 WARNING Stooq AAPL failed: HTTPSConnectionPool(host='stooq.com', port=443): Max retries exceeded with url: /q/d/l/?s=aapl.us&i=d (Caused by ConnectTimeoutError(<HTTPSConnection(host='stooq.com', port=443) at 0x7f11288eef60>, 'Connection to stooq.com timed out. (connect timeout=20)'))",
+    "2026-12-20 22:44:10,853 INFO growth nav 1454223",
+    "2026-12-20 22:44:18,249 INFO income nav 485032",
+    "2026-12-20 22:44:19,257 INFO balanced nav 312011",
+    "2026-12-20 22:44:26,602 WARNING model ~z-ai/glm-latest:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own l",
+    "2026-12-20 22:44:28,921 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to use your own l",
+    "2026-12-20 22:44:30,976 WARNING model scaledown/toolcall:free returned 400: {\"error\":{\"message\":\"The toolcall model requires a non-empty 'tools' array; it can only respond with a tool choice\",\"code\":400,\"metadata\":{\"provider_name\":\"ScaleDown\"}},\"user_id\":\"user_3NTnGwLYJTGulIF",
+    "2026-12-20 22:44:56,910 WARNING model prime-intellect/intellect-4:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry shortly, or add your own provider key to",
+    "2026-12-20 22:45:36,099 WARNING model scaledown/toolcall:free returned 400: {\"error\":{\"message\":\"The toolcall model requires a non-empty 'tools' array; it can only respond with a tool choice\",\"code\":400,\"metadata\":{\"provider_name\":\"ScaleDown\"}},\"user_id\":\"user_3NTnGwLYJTGulIF",
+    "2026-12-20 22:46:18,405 INFO done in 174.0s, sizes {'market.json': 581656, 'curve.json': 103728, 'portfolio_growth.json': 478023, 'portfolio_income.json': 508833, 'portfolio_balanced.json': 359628, 'recon.json': 15613, 'ai.json': 4890, 'investo.db': 5255168}"
+  ]
+}
