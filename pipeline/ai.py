@@ -81,6 +81,7 @@ class Client:
         self.calls = 0
         self.max_calls = 30  # far below the free daily allowance
         self.dead: set[str] = set()
+        self.deadline = time.time() + 300  # the whole AI step gets five minutes at most
         self.error = ""
         if self.key:
             try:
@@ -102,7 +103,7 @@ class Client:
         for m in list(self.models):
             if m["id"] in self.dead:
                 continue
-            if self.calls >= self.max_calls or tried >= 8:
+            if self.calls >= self.max_calls or tried >= 8 or time.time() > self.deadline:
                 return None
             self.calls += 1
             tried += 1
@@ -111,7 +112,7 @@ class Client:
                     "reasoning": {"effort": "low", "exclude": True},
                     "provider": {"max_price": {"prompt": 0, "completion": 0}}}
             try:
-                r = requests.post(f"{API}/chat/completions", timeout=120, json=body, headers={
+                r = requests.post(f"{API}/chat/completions", timeout=(10, 45), json=body, headers={
                     "Authorization": f"Bearer {self.key}",
                     "HTTP-Referer": "https://rohitdurbha.github.io/Investo/",
                     "X-Title": "Investo"})
