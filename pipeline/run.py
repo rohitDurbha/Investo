@@ -381,6 +381,8 @@ def main(argv=None) -> int:
     reviews = {pid: ai.portfolio_review(client, review_context(pf)) for pid, pf in pfs.items()}
     all_breaks = [b for r in recon_out.values() for b in r["latest"]["breaks"]]
     break_notes, break_model = ai.explain_breaks(client, all_breaks)
+    if not args.offline:
+        ai.remember(client)
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     ai_out = dict(generated_at=generated, brief=brief, reviews=reviews,
                   breaks=dict(model=break_model, notes=break_notes),

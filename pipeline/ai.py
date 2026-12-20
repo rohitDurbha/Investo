@@ -14,6 +14,7 @@ import logging
 import os
 import re
 import time
+from pathlib import Path
 
 import requests
 
@@ -24,7 +25,8 @@ API = "https://openrouter.ai/api/v1"
 # The free catalogue changes often, so ranking also looks at size hints and context length.
 FAMILIES = ["deepseek", "qwen3", "kimi", "glm", "nemotron", "gpt-oss", "llama-4", "qwen", "llama-3.3",
             "gemini", "gemma", "mistral", "hermes", "intellect"]
-SKIP = ["toolcall", "guard", "embed", "rerank", "tts", "whisper", "image", "audio", "moderation"]
+SKIP = ["toolcall", "guard", "embed", "rerank", "tts", "whisper", "image", "audio", "moderation", "omni"]
+MEMORY = Path(__file__).resolve().parent.parent / "status" / "ai-models.json"
 SIZE_WORDS = {"ultra": 400, "large": 200, "super": 120, "pro": 100, "medium": 50, "flash": 30,
               "lightning": 10, "mini": 8, "small": 8, "nano": 4, "tiny": 2}
 
@@ -68,8 +70,14 @@ def free_models(key: str) -> list[dict]:
         mid = m["id"].lower()
         fam = next((i for i, f in enumerate(FAMILIES) if f in mid), len(FAMILIES))
         alias = 1 if mid.startswith("~") else 0
-        return (alias, fam, -size_hint(mid), -m["context"])
+        slow = 1 if "reasoning" in mid or "thinking" in mid else 0
+        worked = 0 if m["id"] in remembered else 1
+        return (worked, alias, slow, fam, -size_hint(mid), -m["context"])
 
+    try:
+        remembered = json.loads(MEMORY.read_text()).get("worked", [])
+    except (OSError, ValueError):
+        remembered = []
     return sorted(out, key=rank)
 
 
@@ -109,7 +117,6 @@ class Client:
             tried += 1
             body = {"model": m["id"], "max_tokens": max(max_tokens, 3000), "temperature": 0.4,
                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                    "reasoning": {"effort": "low", "exclude": True},
                     "provider": {"max_price": {"prompt": 0, "completion": 0}}}
             try:
                 r = requests.post(f"{API}/chat/completions", timeout=(10, 45), json=body, headers={
@@ -123,8 +130,11 @@ class Client:
                     time.sleep(3 if r.status_code == 429 else 1)
                     continue
                 js = r.json()
-                text = js["choices"][0]["message"].get("content") or ""
-                text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+                msg = js["choices"][0]["message"]
+                text = re.sub(r"<think>.*?</think>", "", msg.get("content") or "", flags=re.S).strip()
+                if not text and "{" in str(msg.get("reasoning") or ""):
+                    # some reasoning models leave the final JSON inside the reasoning trace
+                    text = str(msg.get("reasoning"))
                 if text:
                     self.used[m["id"]] = self.used.get(m["id"], 0) + 1
                     # keep using the model that just worked
@@ -153,6 +163,17 @@ class Client:
 STYLE = ("You write for Investo, a portfolio analytics demo. Write in warm, plain, specific English. "
          "Use only numbers given to you. Never invent prices or events. Do not use em dashes or semicolons. "
          "This is analysis of a demo portfolio, not personal financial advice.")
+
+
+def remember(client: "Client") -> None:
+    """Keep the models that answered so the next run tries them first."""
+    if not getattr(client, "used", None):
+        return
+    try:
+        MEMORY.parent.mkdir(exist_ok=True)
+        MEMORY.write_text(json.dumps({"worked": list(client.used)}, indent=2) + "\n")
+    except OSError:
+        pass
 
 
 def pct(x: float, d: int = 1) -> str:
