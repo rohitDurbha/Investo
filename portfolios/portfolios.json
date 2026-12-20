@@ -1,0 +1,77 @@
+{
+  "bonds": [
+    {"id": "UST-0375-2026", "name": "US Treasury 0.375% Jan 2026", "issuer": "US Treasury", "kind": "Treasury",
+     "coupon": 0.375, "maturity": "2026-01-31", "issue": "2021-02-01", "freq": 2, "spread_bp": 0, "rating": "AA+"},
+    {"id": "UST-2875-2028", "name": "US Treasury 2.875% May 2028", "issuer": "US Treasury", "kind": "Treasury",
+     "coupon": 2.875, "maturity": "2028-05-15", "issue": "2018-05-15", "freq": 2, "spread_bp": 0, "rating": "AA+"},
+    {"id": "UST-125-2050", "name": "US Treasury 1.25% May 2050", "issuer": "US Treasury", "kind": "Treasury",
+     "coupon": 1.25, "maturity": "2050-05-15", "issue": "2020-05-15", "freq": 2, "spread_bp": 0, "rating": "AA+"},
+    {"id": "UST-4375-2034", "name": "US Treasury 4.375% May 2034", "issuer": "US Treasury", "kind": "Treasury",
+     "coupon": 4.375, "maturity": "2034-05-15", "issue": "2024-05-15", "freq": 2, "spread_bp": 0, "rating": "AA+"},
+    {"id": "AAPL-385-2043", "name": "Apple 3.85% May 2043", "issuer": "Apple Inc.", "kind": "Corporate",
+     "coupon": 3.85, "maturity": "2043-05-04", "issue": "2013-05-04", "freq": 2, "spread_bp": 85, "rating": "AA+"},
+    {"id": "JPM-425-2027", "name": "JPMorgan 4.25% Oct 2027", "issuer": "JPMorgan Chase", "kind": "Corporate",
+     "coupon": 4.25, "maturity": "2027-10-01", "issue": "2015-10-01", "freq": 2, "spread_bp": 65, "rating": "A-"}
+  ],
+  "portfolios": [
+    {
+      "id": "growth",
+      "name": "Growth Equity",
+      "tagline": "Concentrated large cap growth with monthly contributions",
+      "benchmark": "SPY",
+      "start": "2021-01-04",
+      "initial_deposit": 250000,
+      "monthly_deposit": 2500,
+      "cash_reserve": 0.01,
+      "rebalance": "none",
+      "targets": {"AAPL": 0.11, "MSFT": 0.11, "NVDA": 0.07, "AMZN": 0.09, "GOOGL": 0.08, "META": 0.06,
+                  "AVGO": 0.05, "COST": 0.05, "LLY": 0.05, "JPM": 0.05, "V": 0.05, "NFLX": 0.03,
+                  "AMD": 0.04, "CRM": 0.03, "QQQ": 0.13},
+      "events": [
+        {"date": "2022-02-04", "type": "sell", "ticker": "META", "pct": 1.0, "drop": true,
+         "note": "Exited after the user growth miss"},
+        {"date": "2022-11-15", "type": "buy", "ticker": "META", "amount": 12000, "fund": "deposit",
+         "note": "Re-entered after the drawdown"},
+        {"date": "2023-05-01", "type": "sell", "ticker": "CRM", "pct": 1.0, "drop": true,
+         "note": "Rotated out of software"},
+        {"date": "2024-06-18", "type": "sell", "ticker": "NVDA", "pct": 0.35,
+         "note": "Trimmed after the run to cut concentration"},
+        {"date": "2025-04-08", "type": "buy", "ticker": "QQQ", "amount": 15000, "fund": "deposit",
+         "note": "Added during the April sell off"}
+      ]
+    },
+    {
+      "id": "income",
+      "name": "Income & Bonds",
+      "tagline": "Treasuries, corporates and dividend payers that reinvest their income",
+      "benchmark": "AGG",
+      "start": "2021-02-01",
+      "initial_deposit": 400000,
+      "monthly_deposit": 0,
+      "cash_reserve": 0.02,
+      "rebalance": "none",
+      "targets": {"UST-0375-2026": 0.10, "UST-2875-2028": 0.10, "UST-125-2050": 0.08,
+                  "AAPL-385-2043": 0.07, "JPM-425-2027": 0.07, "AGG": 0.10, "LQD": 0.06, "HYG": 0.05,
+                  "TIP": 0.05, "MUB": 0.04, "SCHD": 0.08, "VYM": 0.06, "O": 0.04, "JNJ": 0.03,
+                  "PG": 0.03, "KO": 0.02, "VZ": 0.02},
+      "events": [
+        {"date": "2026-02-02", "type": "buy", "ticker": "UST-4375-2034", "amount": "all_cash",
+         "note": "Rolled the Jan 2026 maturity into a 2034 note"}
+      ]
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced 60/40",
+      "tagline": "Index funds rebalanced every quarter back to sixty percent stocks",
+      "benchmark": "60/40",
+      "start": "2021-01-04",
+      "initial_deposit": 150000,
+      "monthly_deposit": 1000,
+      "cash_reserve": 0.005,
+      "rebalance": "quarterly",
+      "targets": {"VTI": 0.36, "VXUS": 0.15, "QQQ": 0.05, "IWM": 0.04, "BND": 0.25, "IEF": 0.05,
+                  "SHY": 0.05, "BNDX": 0.05},
+      "events": []
+    }
+  ]
+}

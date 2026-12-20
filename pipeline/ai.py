@@ -1,0 +1,221 @@
+"""AI commentary through OpenRouter, restricted to free models.
+
+Only model ids ending in ":free" whose listed prompt and completion prices are
+zero are ever called, and every request also sets a zero max price, so paid
+credits can never be spent. The pipeline makes fewer than ten calls a day,
+well inside the free daily request allowance. Every output has a rule based
+fallback so the site never shows an empty panel.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import time
+
+import requests
+
+log = logging.getLogger(__name__)
+
+API = "https://openrouter.ai/api/v1"
+# Preference order, matched as substrings against the live free model list.
+PREFERRED = [
+    "deepseek/deepseek-chat-v3", "deepseek/deepseek-v3", "deepseek/deepseek-r1",
+    "qwen/qwen3-235b", "meta-llama/llama-4-maverick", "openai/gpt-oss-120b",
+    "z-ai/glm-4.5", "moonshotai/kimi-k2", "google/gemini-2.0-flash", "google/gemma-3-27b",
+    "meta-llama/llama-3.3-70b", "mistralai/mistral-small", "qwen/qwen3", "deepseek",
+]
+
+
+def api_key() -> str:
+    for name in ("OPEN_ROUTER_API_KEY", "OPENROUTER_API_KEY", "OPENROUTER_KEY"):
+        v = os.environ.get(name, "").strip()
+        if v:
+            return v
+    return ""
+
+
+def free_models(key: str) -> list[dict]:
+    r = requests.get(f"{API}/models", timeout=30, headers={"Authorization": f"Bearer {key}"})
+    r.raise_for_status()
+    out = []
+    for m in r.json().get("data", []):
+        mid = m.get("id", "")
+        pr = m.get("pricing", {}) or {}
+        try:
+            zero = float(pr.get("prompt", 1)) == 0 and float(pr.get("completion", 1)) == 0
+        except (TypeError, ValueError):
+            zero = False
+        if mid.endswith(":free") and zero and "text" in str(m.get("architecture", {}).get("output_modalities", ["text"])):
+            out.append(dict(id=mid, name=m.get("name", mid), context=m.get("context_length", 0)))
+
+    def rank(m):
+        for i, p in enumerate(PREFERRED):
+            if p in m["id"]:
+                return (i, -m["context"])
+        return (len(PREFERRED), -m["context"])
+
+    return sorted(out, key=rank)
+
+
+class Client:
+    def __init__(self):
+        self.key = api_key()
+        self.models: list[dict] = []
+        self.used: dict[str, int] = {}
+        self.calls = 0
+        self.max_calls = 12
+        self.error = ""
+        if self.key:
+            try:
+                self.models = free_models(self.key)
+            except Exception as exc:
+                self.error = f"model list failed: {exc}"
+                log.warning(self.error)
+        else:
+            self.error = "OpenRouter key not configured"
+
+    @property
+    def available(self) -> bool:
+        return bool(self.key and self.models)
+
+    def chat(self, system: str, user: str, max_tokens: int = 900) -> tuple[str, str] | None:
+        if not self.available:
+            return None
+        for m in self.models[:6]:
+            if self.calls >= self.max_calls:
+                return None
+            self.calls += 1
+            body = {"model": m["id"], "max_tokens": max_tokens, "temperature": 0.4,
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    "provider": {"max_price": {"prompt": 0, "completion": 0}}}
+            try:
+                r = requests.post(f"{API}/chat/completions", timeout=120, json=body, headers={
+                    "Authorization": f"Bearer {self.key}",
+                    "HTTP-Referer": "https://rohitdurbha.github.io/Investo/",
+                    "X-Title": "Investo"})
+                if r.status_code != 200:
+                    log.warning("model %s returned %s: %s", m["id"], r.status_code, r.text[:200])
+                    time.sleep(2)
+                    continue
+                js = r.json()
+                text = js["choices"][0]["message"].get("content") or ""
+                text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+                if text:
+                    self.used[m["id"]] = self.used.get(m["id"], 0) + 1
+                    return text, m["id"]
+            except Exception as exc:
+                log.warning("model %s failed: %s", m["id"], exc)
+        return None
+
+    def chat_json(self, system: str, user: str, max_tokens: int = 1200) -> tuple[dict, str] | None:
+        res = self.chat(system + "\nReply with one JSON object only, no markdown fences.", user, max_tokens)
+        if not res:
+            return None
+        text, model = res
+        m = re.search(r"\{.*\}", text, flags=re.S)
+        if not m:
+            return None
+        try:
+            return json.loads(m.group(0)), model
+        except json.JSONDecodeError:
+            return None
+
+
+STYLE = ("You write for Investo, a portfolio analytics demo. Write in warm, plain, specific English. "
+         "Use only numbers given to you. Never invent prices or events. Do not use em dashes or semicolons. "
+         "This is analysis of a demo portfolio, not personal financial advice.")
+
+
+def pct(x: float, d: int = 1) -> str:
+    return f"{x * 100:+.{d}f}%"
+
+
+def market_brief(client: Client, ctx: dict) -> dict:
+    user = ("Write today's market brief from these facts.\n" + json.dumps(ctx, default=str) +
+            '\nJSON keys: "headline" (under 14 words), "summary" (2 to 3 sentences), '
+            '"bullets" (3 or 4 short factual sentences), "watch" (2 short items to watch).')
+    res = client.chat_json(STYLE, user)
+    if res:
+        data, model = res
+        if data.get("headline") and data.get("summary"):
+            data["model"] = model
+            return data
+    # rule based fallback
+    spy = ctx["moves"].get("SPY", 0)
+    tlt = ctx["moves"].get("TLT", 0)
+    leaders = ", ".join(f"{m['ticker']} {pct(m['ret'])}" for m in ctx["top_gainers"][:3])
+    laggards = ", ".join(f"{m['ticker']} {pct(m['ret'])}" for m in ctx["top_losers"][:3])
+    return dict(
+        headline=f"Stocks {'rose' if spy >= 0 else 'fell'} {abs(spy) * 100:.1f}% as the 10 year sat at {ctx['ust10']:.2f}%",
+        summary=(f"The S&P 500 ETF moved {pct(spy)} on {ctx['date']} while long Treasuries moved {pct(tlt)}. "
+                 f"The ten year yield changed by {ctx['ust10_change_bp']:+.0f} basis points."),
+        bullets=[f"Leaders in the Investo universe were {leaders}.",
+                 f"The weakest names were {laggards}.",
+                 f"The 2s10s spread finished at {ctx['spread_2s10s_bp']:+.0f} basis points.",
+                 f"The VIX closed at {ctx['vix']:.1f}."],
+        watch=["How the curve reacts to the next Treasury auctions", "Whether leadership broadens beyond the top movers"],
+        model="rules")
+
+
+def portfolio_review(client: Client, ctx: dict) -> dict:
+    user = ("Review this demo portfolio for a reader who wants to understand it. Facts:\n" +
+            json.dumps(ctx, default=str) +
+            '\nJSON keys: "summary" (3 sentences), "strengths" (3 items), "risks" (3 items), '
+            '"ideas" (3 things an analyst might examine next, phrased as questions or checks), '
+            '"holding_notes" (object mapping up to 6 tickers to one sentence each).')
+    res = client.chat_json(STYLE, user, max_tokens=1500)
+    if res:
+        data, model = res
+        if data.get("summary"):
+            data["model"] = model
+            return data
+    m = ctx["metrics_1y"]
+    top = ctx["top_contributors"][:2]
+    worst = ctx["bottom_contributors"][:1]
+    return dict(
+        summary=(f"{ctx['name']} is worth ${ctx['nav']:,.0f} and returned {pct(m.get('total_return', 0))} over the last year "
+                 f"against {pct(m.get('bench_total', 0))} for its benchmark. Volatility ran at {m.get('volatility', 0) * 100:.1f}% "
+                 f"with a worst drawdown of {m.get('max_drawdown', 0) * 100:.1f}%. "
+                 f"The largest position is {ctx['largest']['ticker']} at {ctx['largest']['weight'] * 100:.1f}% of the portfolio."),
+        strengths=[f"{t['ticker']} added ${t['pnl']:,.0f} over the year" for t in top] +
+                  [f"Sharpe ratio of {m.get('sharpe', 0):.2f} on a one year view"],
+        risks=[f"{w['ticker']} cost ${abs(w['pnl']):,.0f} over the year" for w in worst] +
+              [f"Beta of {m.get('beta', 0):.2f} to the benchmark", f"Top five holdings make up {ctx['top5_weight'] * 100:.0f}% of value"],
+        ideas=["Check whether the largest position still fits the plan",
+               "Compare income yield with the benchmark", "Stress the portfolio for a one point rise in rates"],
+        holding_notes={}, model="rules")
+
+
+def explain_breaks(client: Client, breaks: list[dict]) -> tuple[dict, str]:
+    if not breaks:
+        return {}, "rules"
+    slim = [{k: b[k] for k in ("id", "ticker", "kind", "detail", "diff_qty", "diff_mv")} for b in breaks[:14]]
+    user = ("These are reconciliation breaks between a portfolio book of record and the custodian. "
+            "For each id give a plain explanation and the next operational step.\n" + json.dumps(slim) +
+            '\nJSON object mapping each id to {"explanation": one or two sentences, "next_step": one sentence}.')
+    res = client.chat_json(STYLE, user, max_tokens=1600)
+    if res:
+        data, model = res
+        if isinstance(data, dict) and data:
+            return data, model
+    canned = {
+        "Settlement timing": ("The trade is booked but has not settled, so the custodian still shows the old position.",
+                              "Confirm settlement tomorrow and close the break if it clears."),
+        "Unposted dividend": ("The dividend was earned on the ex date but the custodian credits cash on the pay date.",
+                              "Keep it as a receivable and match it when the payment lands."),
+        "Price source": ("Both sides hold the same quantity but value it with different closing prices.",
+                         "Agree the pricing vendor hierarchy and re-price the position."),
+        "Accrued interest": ("The custodian accrues interest on a 30/360 basis while the book uses Actual/Actual.",
+                             "Document the convention difference as a known tolerance."),
+        "Unbooked trade": ("The custodian holds shares the book does not know about, usually a missed trade ticket.",
+                           "Pull the broker confirmation and book the missing trade."),
+        "Cash": ("Cash moves with the open breaks above until they settle.", "Re-run the cash match after the breaks clear."),
+    }
+    out = {}
+    for b in breaks:
+        e, n = canned.get(b["kind"], ("The difference has no known cause yet.", "Escalate to operations."))
+        out[b["id"]] = dict(explanation=e, next_step=n)
+    return out, "rules"
