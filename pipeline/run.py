@@ -377,10 +377,16 @@ def main(argv=None) -> int:
             def chat_json(self, *a, **k):
                 return None
         client = _Off()
-    brief = ai.market_brief(client, brief_context(md, pfs))
-    reviews = {pid: ai.portfolio_review(client, review_context(pf)) for pid, pf in pfs.items()}
     all_breaks = [b for r in recon_out.values() for b in r["latest"]["breaks"]]
-    break_notes, break_model = ai.explain_breaks(client, all_breaks)
+    # the five AI jobs run side by side, which keeps slow free models inside the time budget
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        f_brief = pool.submit(ai.market_brief, client, brief_context(md, pfs))
+        f_reviews = {pid: pool.submit(ai.portfolio_review, client, review_context(pf)) for pid, pf in pfs.items()}
+        f_breaks = pool.submit(ai.explain_breaks, client, all_breaks)
+        brief = f_brief.result()
+        reviews = {pid: f.result() for pid, f in f_reviews.items()}
+        break_notes, break_model = f_breaks.result()
     if not args.offline:
         ai.remember(client)
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")

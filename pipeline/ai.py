@@ -13,6 +13,7 @@ import json
 import logging
 import os
 import re
+import threading
 import time
 from pathlib import Path
 
@@ -89,7 +90,8 @@ class Client:
         self.calls = 0
         self.max_calls = 30  # far below the free daily allowance
         self.dead: set[str] = set()
-        self.deadline = time.time() + 300  # the whole AI step gets five minutes at most
+        self.deadline = time.time() + 360  # the whole AI step gets six minutes at most
+        self.lock = threading.Lock()
         self.error = ""
         if self.key:
             try:
@@ -108,12 +110,15 @@ class Client:
         if not self.available:
             return None
         tried = 0
-        for m in list(self.models):
+        with self.lock:
+            order = list(self.models)
+        for m in order:
             if m["id"] in self.dead:
                 continue
-            if self.calls >= self.max_calls or tried >= 8 or time.time() > self.deadline:
-                return None
-            self.calls += 1
+            with self.lock:
+                if self.calls >= self.max_calls or tried >= 8 or time.time() > self.deadline:
+                    return None
+                self.calls += 1
             tried += 1
             body = {"model": m["id"], "max_tokens": max(max_tokens, 3000), "temperature": 0.4,
                     "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
@@ -136,10 +141,12 @@ class Client:
                     # some reasoning models leave the final JSON inside the reasoning trace
                     text = str(msg.get("reasoning"))
                 if text:
-                    self.used[m["id"]] = self.used.get(m["id"], 0) + 1
-                    # keep using the model that just worked
-                    self.models.remove(m)
-                    self.models.insert(0, m)
+                    with self.lock:
+                        self.used[m["id"]] = self.used.get(m["id"], 0) + 1
+                        # keep using the model that just worked
+                        if m in self.models:
+                            self.models.remove(m)
+                            self.models.insert(0, m)
                     return text, m["id"]
                 log.warning("model %s returned no text", m["id"])
             except Exception as exc:
