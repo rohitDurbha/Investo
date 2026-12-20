@@ -1,3 +1,4 @@
+import { Roll } from "../components/motion";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, RotateCcw, Sparkles } from "lucide-react";
@@ -61,7 +62,7 @@ export default function Recon({ pf }: { pf: Portfolio }) {
         ].map(([l, v, d]) => (
           <div key={l}>
             <div className="text-xs text-muted">{l}</div>
-            <div className="display mt-1 text-2xl num text-ink">{v}</div>
+            <div className="display mt-1 text-xl num text-ink sm:text-2xl"><Roll text={v} /></div>
             <div className="mt-1 text-xs text-faint">{d}</div>
           </div>
         ))}

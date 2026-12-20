@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useCallback, useMemo, useState } from "react";
 import { Search, Sparkles } from "lucide-react";
 import Chart, { axisX, axisY } from "../components/Chart";
@@ -56,8 +57,9 @@ export default function Holdings({ pf }: { pf: Portfolio }) {
               </tr>
             </thead>
             <tbody>
-              {sorted.map((x) => (
-                <tr key={x.ticker} onClick={() => open(x.ticker)} className="cursor-pointer border-b hairline transition-colors hover:bg-raised/60"
+              {sorted.map((x, i) => (
+                <motion.tr key={x.ticker} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.03, 0.5), duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={() => open(x.ticker)} className="cursor-pointer border-b hairline transition-colors hover:bg-raised/60"
                   tabIndex={0} onKeyDown={(e) => e.key === "Enter" && open(x.ticker)}>
                   <td className="px-3 py-2.5">
                     <div className="font-medium text-ink">{x.kind === "Bond" ? x.name : x.ticker}</div>
@@ -71,7 +73,7 @@ export default function Holdings({ pf }: { pf: Portfolio }) {
                   <td className={`px-3 text-right num ${tone(x.unrealized)}`}>{signedMoney(x.unrealized)}<div className="text-xs opacity-80">{signedPct(x.unrealized_pct, 1)}</div></td>
                   <td className="px-3 text-right num text-muted">{money(x.income)}</td>
                   <td className={`px-3 text-right num font-medium ${tone(x.total_pnl)}`}>{signedMoney(x.total_pnl)}</td>
-                </tr>
+                </motion.tr>
               ))}
             </tbody>
           </table>

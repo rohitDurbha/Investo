@@ -84,7 +84,9 @@ export default function Overview({ pf }: { pf: Portfolio }) {
   const movers = useMemo(() => [...pf.holdings].sort((a, b) => b.day_pnl - a.day_pnl), [pf]);
   const review = ai?.reviews[pf.id];
   const byClass = pf.allocation.asset_class;
-  const alloc = byClass.filter((a) => a.name !== "Cash").length <= 1 ? pf.allocation.sector : byClass;
+  const rawAlloc = byClass.filter((a) => a.name !== "Cash").length <= 1 ? pf.allocation.sector : byClass;
+  // six series colors at most, the rest fold into Other so a color never repeats
+  const alloc = rawAlloc.length <= 6 ? rawAlloc : [...rawAlloc.slice(0, 5), rawAlloc.slice(5).reduce((o, a) => ({ name: "Other", value: o.value + a.value, weight: o.weight + a.weight }), { name: "Other", value: 0, weight: 0 })];
 
   return (
     <div className="grid gap-5">
@@ -128,7 +130,7 @@ export default function Overview({ pf }: { pf: Portfolio }) {
         >
           <Chart option={perfOpt} height={260} ariaLabel="Cumulative return compared with the benchmark" />
         </Panel>
-        <Panel className="lg:col-span-2" title="What it holds" takeaway={`${alloc === byClass ? "" : "By sector, "}${alloc[0]?.name} is ${pct(alloc[0]?.weight, 0)} of the portfolio across ${pf.summary.positions} positions, with ${pct(pf.summary.cash / pf.summary.nav, 1)} in cash.`}>
+        <Panel className="lg:col-span-2" title="What it holds" takeaway={`${rawAlloc === byClass ? "" : "By sector, "}${alloc[0]?.name} is ${pct(alloc[0]?.weight, 0)} of the portfolio across ${pf.summary.positions} positions, with ${pct(pf.summary.cash / pf.summary.nav, 1)} in cash.`}>
           <div className="flex h-3 w-full overflow-hidden rounded-full" aria-hidden>
             {alloc.map((a, i) => (
               <div key={a.name} style={{ width: `${a.weight * 100}%`, background: `var(--s${(i % 6) + 1})` }} className="h-full border-r-2 border-surface last:border-r-0" />

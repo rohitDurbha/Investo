@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useReducedMotion } from "motion/react";
 import { AlertTriangle, CheckCircle2, Clock, Table2, LineChart as LineIcon } from "lucide-react";
 import { arrow, signedMoney, signedPct, tone } from "../lib/format";
+import { Print, Roll } from "./motion";
 import type { Num } from "../lib/data";
 
 export function Panel({
@@ -23,7 +24,8 @@ export function Panel({
 }) {
   const [showTable, setShowTable] = useState(false);
   return (
-    <section className={`panel ${pad ? "p-5" : ""} ${className}`}>
+    <Print className={className}>
+    <section className={`panel h-full ${pad ? "p-4 sm:p-5" : ""}`}>
       {(title || actions || table) && (
         <header className={`flex flex-wrap items-start justify-between gap-3 ${pad ? "" : "px-5 pt-5"} mb-3`}>
           <div className="min-w-0 max-w-[68ch]">
@@ -47,6 +49,7 @@ export function Panel({
       )}
       {showTable && table ? <div className="max-h-[360px] overflow-auto scroll-thin">{table}</div> : children}
     </section>
+    </Print>
   );
 }
 
@@ -75,13 +78,13 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(o.value)}
             className={`relative rounded-[10px] ${size === "sm" ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm"} ${
-              active ? "text-ink" : "text-muted hover:text-ink"
-            } transition-colors`}
+              active ? "text-bg" : "text-muted hover:text-ink"
+            } transition-colors duration-200`}
           >
             {active && (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="absolute inset-0 rounded-[10px] bg-surface shadow-[0_1px_0_rgba(255,255,255,0.04),0_1px_6px_rgba(0,0,0,0.18)] border hairline"
+                className="absolute inset-0 rounded-[10px] bg-ink"
                 transition={{ type: "spring", stiffness: 500, damping: 38 }}
               />
             )}
@@ -138,7 +141,7 @@ export function Stat({ label, value, sub, hint }: { label: string; value: ReactN
   return (
     <div className="min-w-0" title={hint}>
       <div className="text-xs text-muted">{label}</div>
-      <div className="display mt-1 text-[26px] leading-none text-ink num">{value}</div>
+      <div className="display mt-1 text-[22px] leading-none text-ink num sm:text-[26px]">{typeof value === "string" ? <Roll text={value} /> : value}</div>
       {sub && <div className="mt-1.5 text-xs text-muted">{sub}</div>}
     </div>
   );
@@ -156,7 +159,7 @@ export function Sparkline({ data, width = 96, height = 28, color }: { data: Num[
   const c = color || (up ? "var(--gain)" : "var(--loss)");
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden>
-      <polyline points={pts.join(" ")} fill="none" stroke={c} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+      <polyline className="draw" pathLength={1} points={pts.join(" ")} fill="none" stroke={c} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }

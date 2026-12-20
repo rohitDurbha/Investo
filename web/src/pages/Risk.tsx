@@ -1,3 +1,4 @@
+import { Roll } from "../components/motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Chart, { axisX, axisY } from "../components/Chart";
 import { Panel, Segmented } from "../components/ui";
@@ -123,7 +124,7 @@ export default function Risk({ pf }: { pf: Portfolio }) {
         {cards.map((c) => (
           <div key={c.l}>
             <div className="text-xs text-muted">{c.l}</div>
-            <div className="display mt-1 text-2xl num text-ink">{c.v}</div>
+            <div className="display mt-1 text-xl num text-ink sm:text-2xl"><Roll text={c.v} /></div>
             <div className="mt-1 text-xs leading-snug text-faint">{c.d}</div>
           </div>
         ))}

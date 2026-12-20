@@ -86,11 +86,11 @@ export default function Market() {
         <div className="mb-3 flex items-center gap-2 text-xs text-muted">
           <Sparkles size={13} className="text-accent" /> Market brief for the {niceDate(m.as_of)} close, written by {b.model === "rules" ? "the rule based fallback" : b.model}
         </div>
-        <h1 className="display max-w-[22ch] text-[40px] leading-[1.08] text-ink sm:text-[52px]">{b.headline}</h1>
+        <h1 className="display max-w-[24ch] text-[34px] leading-[1.08] text-ink sm:text-[52px]">{b.headline}</h1>
         <p className="mt-4 max-w-[70ch] text-[16px] leading-relaxed text-muted">{b.summary}</p>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           <ul className="grid gap-2 text-sm leading-relaxed text-ink/90 md:col-span-2">
-            {b.bullets?.map((x, i) => <li key={i} className="border-l-2 border-accent/50 pl-3">{x}</li>)}
+            {b.bullets?.map((x, i) => <li key={i} className="border-l-2 border-line pl-3">{x}</li>)}
           </ul>
           {b.watch?.length > 0 && (
             <div>

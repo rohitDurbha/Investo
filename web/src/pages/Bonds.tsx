@@ -1,3 +1,4 @@
+import { Roll } from "../components/motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import Chart, { axisX, axisY } from "../components/Chart";
@@ -24,7 +25,7 @@ export default function Bonds({ pf }: { pf: Portfolio }) {
           ].map(([l, v, d]) => (
             <div key={l}>
               <div className="text-xs text-muted">{l}</div>
-              <div className="display mt-1 text-2xl num text-ink">{v}</div>
+              <div className="display mt-1 text-xl num text-ink sm:text-2xl"><Roll text={v} /></div>
               <div className="mt-1 text-xs text-faint">{d}</div>
             </div>
           ))}

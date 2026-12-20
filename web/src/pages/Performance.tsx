@@ -1,3 +1,4 @@
+import { Roll } from "../components/motion";
 import { useCallback, useMemo, useState } from "react";
 import Chart, { axisX, axisY } from "../components/Chart";
 import { Panel, Segmented } from "../components/ui";
@@ -121,7 +122,7 @@ export default function Performance({ pf }: { pf: Portfolio }) {
         {[["Price change", priceChange], ["Dividends", incSum.d], ["Coupons", incSum.c], ["Cash interest", incSum.i]].map(([l, v]) => (
           <div key={l as string}>
             <div className="text-xs text-muted">{l}</div>
-            <div className={`display mt-1 text-2xl num ${tone(v as number)}`}>{signedMoney(v as number)}</div>
+            <div className={`display mt-1 text-2xl num ${tone(v as number)}`}><Roll text={signedMoney(v as number)} /></div>
             <div className="mt-1 text-xs text-faint num">{pct(total ? (v as number) / total : 0, 0)} of profit</div>
           </div>
         ))}

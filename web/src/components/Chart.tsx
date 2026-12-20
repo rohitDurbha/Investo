@@ -37,8 +37,10 @@ export type OptionFn = (p: Palette) => echarts.EChartsCoreOption;
 /** Shared chart chrome: recessive axes and grid, tooltips in the panel style. */
 export function base(p: Palette): echarts.EChartsCoreOption {
   return {
-    animationDuration: 600,
-    animationDurationUpdate: 450,
+    animationDuration: 1100,
+    animationEasing: "cubicOut",
+    animationDelay: (i: number) => Math.min(i * 6, 500),
+    animationDurationUpdate: 520,
     animationEasingUpdate: "cubicInOut",
     textStyle: { fontFamily: "Geist Variable, system-ui, sans-serif", color: p.muted },
     grid: { left: 8, right: 12, top: 16, bottom: 8, containLabel: true },

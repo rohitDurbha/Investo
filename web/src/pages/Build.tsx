@@ -1,3 +1,4 @@
+import { Roll } from "../components/motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link2, Plus, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
 import Chart, { axisX, axisY } from "../components/Chart";
@@ -226,7 +227,7 @@ export default function Build() {
               ["Worst drawdown", st ? pct(st.mdd, 1) : "n/a", bst ? `SPY ${pct(bst.mdd, 1)}` : ""],
               ["Sharpe and beta", st ? `${st.sharpe.toFixed(2)} / ${(st.beta ?? 0).toFixed(2)}` : "n/a", "risk adjusted return and market sensitivity"],
             ].map(([l, v, d]) => (
-              <div key={l}><div className="text-xs text-muted">{l}</div><div className="display mt-1 text-2xl num text-ink">{v}</div><div className="mt-1 text-xs text-faint">{d}</div></div>
+              <div key={l}><div className="text-xs text-muted">{l}</div><div className="display mt-1 text-xl num text-ink sm:text-2xl"><Roll text={v} /></div><div className="mt-1 text-xs text-faint">{d}</div></div>
             ))}
           </div>
           <Panel title="How your mix would have grown" takeaway={st && bst ? <>Starting in {cfg.start.slice(0, 4)}, this mix would be worth {money(final)}, {final >= (bench?.nav.at(-1) ?? 0) ? "ahead of" : "behind"} the {money(bench?.nav.at(-1) ?? 0)} the same deposits would have reached in SPY.</> : null}>

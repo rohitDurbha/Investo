@@ -28,7 +28,7 @@ function read(mode: "dark" | "light"): Palette {
     ink: v("--ink"),
     muted: v("--muted"),
     faint: v("--faint"),
-    accent: v("--accent"),
+    accent: v("--hi"),
     gain: v("--gain"),
     loss: v("--loss"),
     grid: v("--grid"),

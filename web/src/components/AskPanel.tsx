@@ -3,11 +3,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { KeyRound, Send, Sparkles, X } from "lucide-react";
 import { useData, type AI, type Portfolio, type Recon } from "../lib/data";
 import { contextFor, localAnswer, streamAI } from "../lib/copilot";
+import { Typewriter } from "./motion";
 
 interface Msg {
   role: "user" | "assistant";
   content: string;
   via?: string;
+  typed?: boolean;
 }
 
 const SUGGEST = [
@@ -54,7 +56,7 @@ export default function AskPanel({ open, onClose, pid }: { open: boolean; onClos
     const canModel = proxy || key;
     const local = localAnswer(q, pf, ai, rc);
     if (local && !canModel) {
-      setMsgs((m) => [...m, { role: "assistant", content: local, via: "Instant answer from this page's numbers" }]);
+      setMsgs((m) => [...m, { role: "assistant", content: local, via: "Instant answer from this page's numbers", typed: true }]);
       return;
     }
     if (!canModel) {
@@ -136,7 +138,7 @@ export default function AskPanel({ open, onClose, pid }: { open: boolean; onClos
                   <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={m.role === "user" ? "ml-10 justify-self-end rounded-2xl rounded-br-md bg-raised px-3.5 py-2 text-sm text-ink" : "mr-4"}>
                     {m.role === "assistant" ? (
                       <>
-                        <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{m.content || <span className="inline-block h-4 w-24 rounded skeleton" />}</div>
+                        <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink/90">{m.typed ? <Typewriter text={m.content} /> : m.content || <span className="inline-block h-4 w-24 rounded skeleton" />}</div>
                         {m.via && m.via !== "connecting" && <div className="mt-1 text-[11px] text-faint">{m.via}</div>}
                       </>
                     ) : (
