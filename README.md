@@ -22,7 +22,7 @@ Beyond the portfolios there is a market page with the daily AI brief and a secto
 
 The scheduled GitHub Action in `.github/workflows/daily.yml` runs `python -m pipeline.run` after every US close. The run goes through these steps in order.
 
-1. It downloads daily closes, dividends and splits for 52 stocks, ETFs and bond funds from Yahoo Finance, and the daily par yield curve from the US Treasury with FRED as a fallback.
+1. It downloads daily closes, dividends and splits for 52 stocks, ETFs and bond funds from Yahoo Finance, the daily par yield curve from the US Treasury with FRED as a fallback, and a budgeted batch of closes and market news from Alpha Vantage.
 2. It replays each portfolio plan in `portfolios/portfolios.json` on those real prices, filling trades at the close, booking dividends on the ex date, paying coupons and maturities, and sweeping idle cash at the 3 month bill rate.
 3. It prices every bond at the curve yield for its remaining maturity plus a credit spread, with Actual/Actual accrued interest, duration, convexity and DV01.
 4. It computes daily NAV and P&L, time weighted and money weighted returns, risk statistics, attribution and income.
@@ -59,7 +59,7 @@ npm run dev
 
 ## Optional settings
 
-An `ALPHA_VANTAGE_API_KEY` repository secret turns on Alpha Vantage as the second price vendor. A free key from alphavantage.co is enough, because the pipeline rotates through twenty tickers a day.
+An `ALPHA_VANTAGE_API_KEY` repository secret turns on Alpha Vantage as the second price vendor and the source of the daily market headlines. The free plan allows 25 requests a day and 5 a minute, so the pipeline keeps a ledger in `status/alpha-vantage.json` and spends at most 20 requests in any rolling 24 hours, spaced 13 seconds apart. Each run rotates through the next dozen tickers and caches their closes, which lets the price check cover the whole universe over a few days.
 
 To make the Ask Investo panel work for visitors without their own key, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and run the "Deploy the optional AI proxy" workflow. After that, save the worker address as a repository variable named `AI_PROXY_URL` and the next daily build will pick it up.
 

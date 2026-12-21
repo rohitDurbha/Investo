@@ -23,6 +23,7 @@ export default function Market() {
   const { data: m } = useData<M>("market.json");
   const { data: ai } = useData<AI>("ai.json");
   const { data: curve } = useData<Curve>("curve.json");
+  const { data: news } = useData<{ source: string; items: { title: string; url: string; source: string; published: string; sentiment: string; tickers: string[] }[] }>("news.json");
   const [win, setWin] = useState<Win>("1D");
 
   const moves = useMemo(() => {
@@ -146,6 +147,23 @@ export default function Market() {
           </Panel>
         ))}
       </div>
+      {news && news.items.length > 0 && (
+        <Panel title="Headlines behind the moves" takeaway={`The latest market and economy stories from Alpha Vantage, with the sentiment it scored for each. The AI brief reads these before it writes.`}>
+          <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
+            {news.items.slice(0, 12).map((n) => (
+              <li key={n.url} className="min-w-0 border-b hairline pb-3">
+                <a href={n.url} target="_blank" rel="noreferrer" className="line-clamp-2 text-sm text-ink hover:underline">{n.title}</a>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-faint">
+                  <span>{n.source}</span>
+                  {n.published && <span className="num">{n.published.slice(4, 6)}/{n.published.slice(6, 8)} {n.published.slice(9, 11)}:{n.published.slice(11, 13)} UTC</span>}
+                  {n.sentiment && <span className={/Bullish/.test(n.sentiment) ? "text-gain" : /Bearish/.test(n.sentiment) ? "text-loss" : ""}>{n.sentiment}</span>}
+                  {n.tickers?.filter(Boolean).slice(0, 3).map((t) => <span key={t} className="rounded bg-raised px-1.5 text-muted">{t}</span>)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
       <p className="text-xs text-faint">
         Every brief is also saved in the repository as a dated Markdown file, so there is a running archive at{" "}
         <a className="underline hover:text-ink" href="https://github.com/rohitDurbha/Investo/tree/main/briefs">github.com/rohitDurbha/Investo/briefs</a>.

@@ -55,7 +55,7 @@ jobs:
         run: |
           mkdir -p web/public/data
           base="https://rohitdurbha.github.io/Investo/data"
-          for f in meta.json market.json curve.json portfolio_growth.json portfolio_income.json portfolio_balanced.json recon.json ai.json investo.db; do
+          for f in meta.json market.json curve.json portfolio_growth.json portfolio_income.json portfolio_balanced.json recon.json ai.json news.json investo.db; do
             curl -fsSL "$base/$f" -o "web/public/data/$f" || echo "could not fetch $f"
           done
           test -s web/public/data/meta.json

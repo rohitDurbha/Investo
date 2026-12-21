@@ -242,6 +242,7 @@ export interface Meta {
   rows: Record<string, number>;
   sizes: Record<string, number>;
   run_url: string | null;
+  alpha_vantage?: { configured: boolean; calls_this_run: number; used_last_24h: number; daily_limit: number; daily_budget: number; cached_tickers: number; stopped: string | null };
   portfolios: { id: string; name: string; tagline: string; benchmark: string; nav: number; day_pnl: number; day_ret: number; twr: number }[];
 }
 

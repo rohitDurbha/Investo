@@ -4,7 +4,7 @@ import { dataUrl, useData, type AI, type Meta } from "../lib/data";
 import { niceDate } from "../lib/format";
 
 const STEPS = [
-  ["Ingest", "Daily closes, dividends and splits for 52 stocks, ETFs and bond funds come from Yahoo Finance. The US Treasury par yield curve comes from home.treasury.gov, with FRED as a fallback. When an Alpha Vantage key is present it is used as a second price vendor."],
+  ["Ingest", "Daily closes, dividends and splits for 52 stocks, ETFs and bond funds come from Yahoo Finance. The US Treasury par yield curve comes from home.treasury.gov, with FRED as a fallback. Alpha Vantage supplies a second set of closes and the day's market news, inside a budget of 20 requests a day."],
   ["Rebuild the book", "Each demo portfolio is a plan of deposits, target weights and dated trades. The pipeline replays it on real prices, fills trades at the close, books dividends on the ex date, pays coupons and maturities, and keeps first in first out tax lots."],
   ["Price the bonds", "Individual bonds are priced every day at the curve yield for their remaining maturity plus a credit spread, with Actual/Actual accrued interest, duration, convexity and DV01."],
   ["Measure", "Daily NAV, profit split into price, dividends, coupons and interest, time and money weighted returns, volatility, Sharpe, beta, VaR, drawdowns, correlation and risk contribution."],
@@ -43,6 +43,7 @@ export default function About() {
               <dt className="text-muted">Yield curve</dt><dd className="text-ink">{meta.sources.curve}</dd>
               <dt className="text-muted">Second vendor</dt><dd className="text-ink">{meta.sources.second_vendor}</dd>
               <dt className="text-muted">AI</dt><dd className="text-ink">{meta.sources.ai}</dd>
+              {meta.alpha_vantage?.configured && (<><dt className="text-muted">Alpha Vantage</dt><dd className="text-ink num">{meta.alpha_vantage.calls_this_run} requests this run, {meta.alpha_vantage.used_last_24h} of a self imposed {meta.alpha_vantage.daily_budget} in the last 24 hours (the free plan allows {meta.alpha_vantage.daily_limit}), {meta.alpha_vantage.cached_tickers} tickers cached for the price check</dd></>)}
               <dt className="text-muted">Coverage</dt><dd className="text-ink num">{meta.tickers} series over {meta.days.toLocaleString()} trading days since {meta.start}</dd>
               {ai && Object.keys(ai.models_used).length > 0 && (<><dt className="text-muted">Models used</dt><dd className="text-ink">{Object.entries(ai.models_used).map(([k, v]) => `${k} (${v})`).join(", ")}</dd></>)}
               {meta.notes.length > 0 && (<><dt className="text-muted">Notes</dt><dd className="text-ink">{meta.notes.join(". ")}</dd></>)}

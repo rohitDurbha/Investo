@@ -27,6 +27,7 @@ import pandas as pd
 from . import ai, analytics, db, ledger, recon, universe
 from .bonds import Bond, model_yield
 from .sources import secondary, synthetic, treasury, yahoo
+from .sources.alphavantage import AlphaVantage
 from .sources.market import MarketData
 from .sources.treasury import TENOR_YEARS, TENORS
 
@@ -278,7 +279,7 @@ def build_portfolio(spec, res, md, bonds, tr, bench_ret, rf_daily):
     return out
 
 
-def brief_context(md: MarketData, portfolios: dict) -> dict:
+def brief_context(md: MarketData, portfolios: dict, news: list | None = None) -> dict:
     c = md.close
     d, p = c.index[-1], c.index[-2]
     moves = {t: float(c.at[d, t] / c.at[p, t] - 1) for t in ["SPY", "QQQ", "IWM", "AGG", "TLT", "GLD", "EFA"]
@@ -293,7 +294,8 @@ def brief_context(md: MarketData, portfolios: dict) -> dict:
                 spread_2s10s_bp=float((cv.at[d, "10Y"] - cv.at[d, "2Y"]) * 100),
                 vix=float(c.at[d, "^VIX"]) if "^VIX" in c else float("nan"),
                 portfolios={k: dict(day_pnl=v["summary"]["day_pnl"], day_ret=v["summary"]["day_ret"])
-                            for k, v in portfolios.items()})
+                            for k, v in portfolios.items()},
+                headlines=[dict(title=n["title"], sentiment=n["sentiment"]) for n in (news or [])[:12]])
 
 
 def review_context(pf: dict) -> dict:
@@ -342,9 +344,13 @@ def main(argv=None) -> int:
         alt = {t: md.close[t].iloc[-10:] * (1 + rng.normal(0, 0.0004, 10)) for t in list(md.close.columns)[:20]}
         alt[list(alt)[3]] = alt[list(alt)[3]] * 1.012
         alt_label = "Synthetic second vendor"
+        av = AlphaVantage(key="")
+        news = []
     else:
         names = [t for t in universe.all_tickers() if not t.startswith("^")]
-        alt, alt_label = secondary.fetch(names)
+        av = AlphaVantage()
+        alt, alt_label = secondary.fetch(names, av)
+        news = av.news() if av.key else []
 
     results, pfs = {}, {}
     for spec in spec_all["portfolios"]:
@@ -381,7 +387,7 @@ def main(argv=None) -> int:
     # the five AI jobs run side by side, which keeps slow free models inside the time budget
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=5) as pool:
-        f_brief = pool.submit(ai.market_brief, client, brief_context(md, pfs))
+        f_brief = pool.submit(ai.market_brief, client, brief_context(md, pfs, news))
         f_reviews = {pid: pool.submit(ai.portfolio_review, client, review_context(pf)) for pid, pf in pfs.items()}
         f_breaks = pool.submit(ai.explain_breaks, client, all_breaks)
         brief = f_brief.result()
@@ -415,6 +421,7 @@ def main(argv=None) -> int:
         sizes[f"portfolio_{pid}.json"] = dump(out / f"portfolio_{pid}.json", pf)
     sizes["recon.json"] = dump(out / "recon.json", dict(portfolios=recon_out, prices=price_chk))
     sizes["ai.json"] = dump(out / "ai.json", ai_out)
+    sizes["news.json"] = dump(out / "news.json", dict(source="Alpha Vantage NEWS_SENTIMENT", items=news[:30]))
 
     # --- SQLite ----------------------------------------------------------------
     prices = md.close.stack().rename("close").reset_index()
@@ -496,7 +503,7 @@ def main(argv=None) -> int:
                              curve=md.curve_source, second_vendor=alt_label,
                              ai=ai_out["status"]),
                 tickers=int(md.close.shape[1]), days=len(dates), start=market["dates"][0],
-                notes=md.notes, rows=counts, sizes=sizes,
+                notes=md.notes, rows=counts, sizes=sizes, alpha_vantage=av.summary(),
                 run_url=(f"{os.environ.get('GITHUB_SERVER_URL')}/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/"
                          f"{os.environ.get('GITHUB_RUN_ID')}") if os.environ.get("GITHUB_RUN_ID") else None,
                 portfolios=[dict(id=p["id"], name=p["name"], tagline=p["tagline"], benchmark=p["benchmark"],
