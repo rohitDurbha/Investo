@@ -137,9 +137,6 @@ class Client:
                 js = r.json()
                 msg = js["choices"][0]["message"]
                 text = re.sub(r"<think>.*?</think>", "", msg.get("content") or "", flags=re.S).strip()
-                if not text and "{" in str(msg.get("reasoning") or ""):
-                    # some reasoning models leave the final JSON inside the reasoning trace
-                    text = str(msg.get("reasoning"))
                 if text:
                     with self.lock:
                         self.used[m["id"]] = self.used.get(m["id"], 0) + 1
@@ -167,6 +164,19 @@ class Client:
             return None
 
 
+PLACEHOLDER = re.compile(r"\b(item|sentence|question|check|bullet|point|ticker)\s*/?\s*\d\b|lorem|placeholder|\.\.\.|<[^>]+>", re.I)
+
+
+def _real(text, min_len: int = 25) -> bool:
+    """True when a field holds real prose and not an echoed template."""
+    t = str(text or "").strip()
+    return len(t) >= min_len and not PLACEHOLDER.search(t) and len(set(t.split())) >= 5
+
+
+def _real_list(items, min_items: int = 2) -> bool:
+    return isinstance(items, list) and len(items) >= min_items and all(_real(x, 15) for x in items)
+
+
 STYLE = ("You write for Investo, a portfolio analytics demo. Write in warm, plain, specific English. "
          "Use only numbers given to you. Never invent prices or events. Do not use em dashes or semicolons. "
          "This is analysis of a demo portfolio, not personal financial advice.")
@@ -188,15 +198,20 @@ def pct(x: float, d: int = 1) -> str:
 
 
 def market_brief(client: Client, ctx: dict) -> dict:
-    user = ("Write today's market brief from these facts.\n" + json.dumps(ctx, default=str) +
+    user = ("Write today's market brief from these facts. Headlines are context from Alpha Vantage news, "
+            "mention one only if it clearly relates to the moves.\n" + json.dumps(ctx, default=str) +
             '\nJSON keys: "headline" (under 14 words), "summary" (2 to 3 sentences), '
             '"bullets" (3 or 4 short factual sentences), "watch" (2 short items to watch).')
-    res = client.chat_json(STYLE, user)
-    if res:
+    for _ in range(2):  # one retry if a model echoes the template
+        res = client.chat_json(STYLE, user)
+        if not res:
+            break
         data, model = res
-        if data.get("headline") and data.get("summary"):
+        if _real(data.get("headline"), 15) and _real(data.get("summary"), 60) and _real_list(data.get("bullets")):
+            data["watch"] = [w for w in data.get("watch", []) if _real(w, 10)]
             data["model"] = model
             return data
+        log.warning("brief from %s looked like a template, discarded", model)
     # rule based fallback
     spy = ctx["moves"].get("SPY", 0)
     tlt = ctx["moves"].get("TLT", 0)
@@ -217,15 +232,23 @@ def market_brief(client: Client, ctx: dict) -> dict:
 def portfolio_review(client: Client, ctx: dict) -> dict:
     user = ("Review this demo portfolio for a reader who wants to understand it. Facts:\n" +
             json.dumps(ctx, default=str) +
-            '\nJSON keys: "summary" (3 sentences), "strengths" (3 items), "risks" (3 items), '
-            '"ideas" (3 things an analyst might examine next, phrased as questions or checks), '
-            '"holding_notes" (object mapping up to 6 tickers to one sentence each).')
-    res = client.chat_json(STYLE, user, max_tokens=1500)
-    if res:
+            '\nReturn JSON with keys summary, strengths, risks, ideas and holding_notes. summary is three full '
+            'sentences that quote the actual figures above. strengths and risks are arrays of three full sentences '
+            'each, every one naming a specific holding or figure. ideas is an array of three concrete questions an '
+            'analyst would examine next. holding_notes maps up to six of the tickers above to one sentence each. '
+            'Write real content, never template words.')
+    for _ in range(2):
+        res = client.chat_json(STYLE, user, max_tokens=1500)
+        if not res:
+            break
         data, model = res
-        if data.get("summary"):
+        if (_real(data.get("summary"), 80) and re.search(r"\d", str(data.get("summary")))
+                and _real_list(data.get("strengths")) and _real_list(data.get("risks")) and _real_list(data.get("ideas"))):
+            notes = data.get("holding_notes") if isinstance(data.get("holding_notes"), dict) else {}
+            data["holding_notes"] = {k: v for k, v in notes.items() if _real(v, 20)}
             data["model"] = model
             return data
+        log.warning("review from %s looked like a template, discarded", model)
     m = ctx["metrics_1y"]
     top = ctx["top_contributors"][:2]
     worst = ctx["bottom_contributors"][:1]
@@ -253,8 +276,10 @@ def explain_breaks(client: Client, breaks: list[dict]) -> tuple[dict, str]:
     res = client.chat_json(STYLE, user, max_tokens=1600)
     if res:
         data, model = res
-        if isinstance(data, dict) and data:
-            return data, model
+        good = {k: v for k, v in data.items() if isinstance(v, dict) and _real(v.get("explanation"), 30) and _real(v.get("next_step"), 15)}
+        if good and len(good) >= max(1, len(breaks) // 2):
+            return good, model
+        log.warning("break notes from %s looked like a template, discarded", model)
     canned = {
         "Settlement timing": ("The trade is booked but has not settled, so the custodian still shows the old position.",
                               "Confirm settlement tomorrow and close the break if it clears."),
