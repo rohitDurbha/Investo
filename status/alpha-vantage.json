@@ -277,5 +277,6 @@
   "per_minute": 5,
   "spacing_seconds": 13.0
  },
- "used_last_24h": 14
+ "used_last_24h": 14,
+ "news_premium": true
 }

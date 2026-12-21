@@ -47,8 +47,8 @@ def test_rotation_moves_through_the_universe(monkeypatch, tmp_path):
     tickers = [f"T{i}" for i in range(60)]
     a = av_mod.AlphaVantage(key="k")
     got = a.daily_closes(tickers)
-    assert set(got) == {f"T{i}" for i in range(av_mod.PER_RUN - 1)}
-    assert a.state["offset"] == av_mod.PER_RUN - 1
+    assert set(got) == {f"T{i}" for i in range(av_mod.PER_RUN)}
+    assert a.state["offset"] == av_mod.PER_RUN
 
 
 def test_rate_limit_message_stops_the_run(monkeypatch, tmp_path):
@@ -72,3 +72,18 @@ def test_no_key_means_no_requests(monkeypatch, tmp_path):
     a = av_mod.AlphaVantage(key="")
     assert a.daily_closes(["AAPL"]) == {}
     assert a.news() == []
+
+
+def test_premium_news_is_asked_once(monkeypatch, tmp_path):
+    calls = []
+
+    def premium(*a, **kw):
+        calls.append(kw["params"]["function"])
+        return FakeResp({"Information": "Thank you for using Alpha Vantage! This is a premium endpoint."})
+
+    setup(monkeypatch, tmp_path, premium)
+    a = av_mod.AlphaVantage(key="k")
+    assert a.news() == [] and not a.stopped
+    b = av_mod.AlphaVantage(key="k")
+    assert b.news() == []
+    assert calls == ["NEWS_SENTIMENT"]

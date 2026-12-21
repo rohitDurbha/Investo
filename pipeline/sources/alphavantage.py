@@ -119,7 +119,7 @@ class AlphaVantage:
             order = tickers[start:] + tickers[:start]
             done = 0
             for t in order:
-                if self.remaining() <= 1:  # keep one request for news
+                if self.remaining() <= 0:
                     break
                 js = self._get({"function": "TIME_SERIES_DAILY", "symbol": t.replace("-", "."),
                                 "outputsize": "compact"}, f"TIME_SERIES_DAILY {t}")
@@ -141,13 +141,22 @@ class AlphaVantage:
         return out
 
     def news(self) -> list[dict]:
-        """One market news call per UTC day, reused by any later run that day."""
+        """Market news. NEWS_SENTIMENT turned out to be a premium endpoint (Dec 2026), so once the
+        key is refused it is never asked again and no request is wasted on it."""
+        if self.state.get("news_premium"):
+            return []
         today = _now().date().isoformat()
         cached = self.state["news"]
         if cached.get("date") == today and cached.get("items"):
             return cached["items"]
+        was_stopped = self.stopped
         js = self._get({"function": "NEWS_SENTIMENT", "topics": "financial_markets,economy_macro",
                         "sort": "LATEST", "limit": "50"}, "NEWS_SENTIMENT")
+        if self.stopped and not was_stopped and "premium" in self.stopped.lower():
+            self.state["news_premium"] = True
+            self.stopped = ""  # premium refusal is not a rate limit
+            self._save()
+            return []
         items = []
         for a in (js or {}).get("feed", [])[:40]:
             items.append(dict(title=a.get("title", "")[:220], url=a.get("url", ""), source=a.get("source", ""),

@@ -4,7 +4,7 @@ import { dataUrl, useData, type AI, type Meta } from "../lib/data";
 import { niceDate } from "../lib/format";
 
 const STEPS = [
-  ["Ingest", "Daily closes, dividends and splits for 52 stocks, ETFs and bond funds come from Yahoo Finance. The US Treasury par yield curve comes from home.treasury.gov, with FRED as a fallback. Alpha Vantage supplies a second set of closes and the day's market news, inside a budget of 20 requests a day."],
+  ["Ingest", "Daily closes, dividends and splits for 52 stocks, ETFs and bond funds come from Yahoo Finance. The US Treasury par yield curve comes from home.treasury.gov, with FRED as a fallback. Alpha Vantage supplies a second set of closes for the price check, inside a budget of 20 requests a day."],
   ["Rebuild the book", "Each demo portfolio is a plan of deposits, target weights and dated trades. The pipeline replays it on real prices, fills trades at the close, books dividends on the ex date, pays coupons and maturities, and keeps first in first out tax lots."],
   ["Price the bonds", "Individual bonds are priced every day at the curve yield for their remaining maturity plus a credit spread, with Actual/Actual accrued interest, duration, convexity and DV01."],
   ["Measure", "Daily NAV, profit split into price, dividends, coupons and interest, time and money weighted returns, volatility, Sharpe, beta, VaR, drawdowns, correlation and risk contribution."],
