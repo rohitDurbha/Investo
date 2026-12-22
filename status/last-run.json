@@ -1,27 +1,21 @@
 {
-  "finished_at": "2026-12-22T03:27:22+00:00",
+  "finished_at": "2026-12-22T09:32:08+00:00",
   "pipeline": "success",
   "as_of": "2026-12-21",
   "synthetic": false,
   "sources": {
     "prices": "Yahoo Finance (yfinance)",
     "curve": "US Treasury",
-    "second_vendor": "Alpha Vantage (33 tickers cached, 14 requests this run)",
+    "second_vendor": "Alpha Vantage (39 tickers cached, 6 requests this run)",
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/50962505227",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/51022581241",
   "log_tail": [
-    "2026-12-22 03:23:15,672 INFO market: 53 tickers x 1502 days, curve from US Treasury",
-    "2026-12-22 03:26:07,151 INFO growth nav 1466926",
-    "2026-12-22 03:26:16,658 INFO income nav 484674",
-    "2026-12-22 03:26:17,957 INFO balanced nav 312851",
-    "2026-12-22 03:26:50,434 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
-    "2026-12-22 03:26:50,832 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-22 03:26:53,830 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
-    "2026-12-22 03:26:54,269 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-22 03:27:04,203 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
-    "2026-12-22 03:27:04,600 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-22 03:27:22,526 INFO done in 253.4s, sizes {'market.json': 582063, 'curve.json': 103798, 'portfolio_growth.json': 478421, 'portfolio_income.json': 509034, 'portfolio_balanced.json': 359863, 'recon.json': 18594, 'ai.json': 7754, 'news.json': 52, 'investo.db': 5271552}"
+    "2026-12-22 09:30:15,333 INFO market: 53 tickers x 1502 days, curve from US Treasury",
+    "2026-12-22 09:31:22,889 INFO growth nav 1466926",
+    "2026-12-22 09:31:33,002 INFO income nav 484674",
+    "2026-12-22 09:31:34,385 INFO balanced nav 312851",
+    "2026-12-22 09:32:08,617 INFO done in 120.3s, sizes {'market.json': 582063, 'curve.json': 103798, 'portfolio_growth.json': 478421, 'portfolio_income.json': 509034, 'portfolio_balanced.json': 359863, 'recon.json': 19235, 'ai.json': 6561, 'news.json': 52, 'investo.db': 5271552}"
   ]
 }
