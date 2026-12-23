@@ -1,29 +1,22 @@
 {
-  "finished_at": "2026-12-23T02:36:58+00:00",
+  "finished_at": "2026-12-23T09:06:52+00:00",
   "pipeline": "success",
   "as_of": "2026-12-21",
   "synthetic": false,
   "sources": {
     "prices": "Yahoo Finance (yfinance)",
     "curve": "US Treasury",
-    "second_vendor": "Alpha Vantage (39 tickers cached, 0 requests this run)",
+    "second_vendor": "Alpha Vantage (52 tickers cached, 14 requests this run)",
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/51229190257",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/51292975624",
   "log_tail": [
-    "2026-12-23 02:34:09,448 INFO market: 53 tickers x 1502 days, curve from US Treasury",
-    "2026-12-23 02:34:11,232 INFO growth nav 1466926",
-    "2026-12-23 02:34:18,628 INFO income nav 484674",
-    "2026-12-23 02:34:19,645 INFO balanced nav 312851",
-    "2026-12-23 02:35:18,434 WARNING model nvidia/nemotron-3-ultra-550b-a55b:free returned no text",
-    "2026-12-23 02:35:18,760 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-23 02:36:10,753 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
-    "2026-12-23 02:36:45,600 WARNING model nvidia/nemotron-3.5-lightning:free returned no text",
-    "2026-12-23 02:36:45,697 WARNING model google/gemma-4-31b-it:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortl",
-    "2026-12-23 02:36:48,810 WARNING model google/gemma-4-26b-a4b-it:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry sh",
-    "2026-12-23 02:36:51,981 WARNING model prime-intellect/intellect-4:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry ",
-    "2026-12-23 02:36:55,122 WARNING model particle-ai/particle-1:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"particle-ai/particle-1:free is temporarily rate-limited upstream. Please retry short",
-    "2026-12-23 02:36:58,712 INFO done in 174.7s, sizes {'market.json': 582063, 'curve.json': 103798, 'portfolio_growth.json': 478421, 'portfolio_income.json': 509034, 'portfolio_balanced.json': 359863, 'recon.json': 19235, 'ai.json': 6462, 'news.json': 52, 'investo.db': 5271552}"
+    "2026-12-23 09:02:30,707 INFO Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'",
+    "2026-12-23 09:02:35,205 INFO market: 53 tickers x 1502 days, curve from US Treasury",
+    "2026-12-23 09:05:25,830 INFO growth nav 1466926",
+    "2026-12-23 09:05:32,437 INFO income nav 484674",
+    "2026-12-23 09:05:33,280 INFO balanced nav 312851",
+    "2026-12-23 09:06:52,540 INFO done in 262.2s, sizes {'market.json': 582063, 'curve.json': 103798, 'portfolio_growth.json': 478421, 'portfolio_income.json': 509034, 'portfolio_balanced.json': 359863, 'recon.json': 20622, 'ai.json': 6591, 'news.json': 52, 'investo.db': 5279744}"
   ]
 }
