@@ -1,36 +1,6 @@
 {
  "calls": [
   {
-   "at": "2026-12-24T02:44:06+00:00",
-   "what": "TIME_SERIES_DAILY MSFT",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24T02:44:19+00:00",
-   "what": "TIME_SERIES_DAILY NVDA",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24T02:44:32+00:00",
-   "what": "TIME_SERIES_DAILY AVGO",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24T02:44:45+00:00",
-   "what": "TIME_SERIES_DAILY AMD",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24T02:44:58+00:00",
-   "what": "TIME_SERIES_DAILY ORCL",
-   "ok": true
-  },
-  {
-   "at": "2026-12-24T02:45:11+00:00",
-   "what": "TIME_SERIES_DAILY CRM",
-   "ok": true
-  },
-  {
    "at": "2026-12-24T09:17:07+00:00",
    "what": "TIME_SERIES_DAILY GOOGL",
    "ok": true
