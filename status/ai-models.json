@@ -1,5 +1,6 @@
 {
   "worked": [
-    "nvidia/nemotron-3.5-super-vl:free"
+    "nvidia/nemotron-3.5-super-vl:free",
+    "particle-ai/particle-1:free"
   ]
 }
