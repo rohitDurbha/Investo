@@ -1,35 +1,26 @@
 {
-  "finished_at": "2026-12-29T04:20:29+00:00",
+  "finished_at": "2026-12-29T10:01:31+00:00",
   "pipeline": "success",
   "as_of": "2026-12-28",
   "synthetic": false,
   "sources": {
     "prices": "Yahoo Finance (yfinance)",
     "curve": "US Treasury",
-    "second_vendor": "Alpha Vantage (52 tickers cached, 14 requests this run)",
+    "second_vendor": "Alpha Vantage (52 tickers cached, 6 requests this run)",
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/52447184767",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/52496072768",
   "log_tail": [
-    "2026-12-29 04:15:15,201 INFO Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'",
-    "2026-12-29 04:15:20,500 INFO market: 53 tickers x 1506 days, curve from US Treasury",
-    "2026-12-29 04:18:11,629 INFO growth nav 1476983",
-    "2026-12-29 04:18:20,669 INFO income nav 489547",
-    "2026-12-29 04:18:21,764 INFO balanced nav 314137",
-    "2026-12-29 04:18:55,793 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
-    "2026-12-29 04:18:56,169 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-29 04:18:57,501 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
-    "2026-12-29 04:18:57,872 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-29 04:18:59,330 WARNING model nvidia/nemotron-3-ultra-550b-a55b:free returned 404: {\"error\":{\"message\":\"Provider returned error\",\"code\":404,\"metadata\":{\"raw\":\"{\\\"status\\\":404,\\\"title\\\":\\\"Not Found\\\",\\\"detail\\\":\\\"Function '8c5526a6-7ce6-4d65-b5",
-    "2026-12-29 04:19:37,749 WARNING model nvidia/nemotron-3.5-lightning:free returned no text",
-    "2026-12-29 04:19:37,894 WARNING model google/gemma-4-31b-it:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortl",
-    "2026-12-29 04:19:40,106 WARNING model nvidia/nemotron-3.5-lightning:free returned no text",
-    "2026-12-29 04:19:40,423 WARNING model google/gemma-4-31b-it:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-31b-it:free is temporarily rate-limited upstream. Please retry shortl",
-    "2026-12-29 04:19:41,068 WARNING model google/gemma-4-26b-a4b-it:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry sh",
-    "2026-12-29 04:19:43,563 WARNING model google/gemma-4-26b-a4b-it:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"google/gemma-4-26b-a4b-it:free is temporarily rate-limited upstream. Please retry sh",
-    "2026-12-29 04:19:44,223 WARNING model prime-intellect/intellect-4:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry ",
-    "2026-12-29 04:19:46,707 WARNING model prime-intellect/intellect-4:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"prime-intellect/intellect-4:free is temporarily rate-limited upstream. Please retry ",
-    "2026-12-29 04:20:29,128 INFO done in 314.1s, sizes {'market.json': 583544, 'curve.json': 104077, 'portfolio_growth.json': 479293, 'portfolio_income.json': 509906, 'portfolio_balanced.json': 360538, 'recon.json': 20317, 'ai.json': 6598, 'news.json': 52, 'investo.db': 5283840}"
+    "2026-12-29 09:58:36,866 ERROR ",
+    "1 Failed download:",
+    "2026-12-29 09:58:36,866 ERROR ['MSFT']: OperationalError('database is locked')",
+    "2026-12-29 09:58:42,090 INFO market: 53 tickers x 1506 days, curve from US Treasury",
+    "2026-12-29 09:59:49,254 INFO growth nav 1476983",
+    "2026-12-29 09:59:58,434 INFO income nav 489547",
+    "2026-12-29 09:59:59,539 INFO balanced nav 314137",
+    "2026-12-29 10:00:48,989 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
+    "2026-12-29 10:00:59,335 WARNING model nvidia/nemotron-3.5-super-vl:free returned no text",
+    "2026-12-29 10:01:31,579 INFO done in 177.9s, sizes {'market.json': 583544, 'curve.json': 104077, 'portfolio_growth.json': 479293, 'portfolio_income.json': 509906, 'portfolio_balanced.json': 360538, 'recon.json': 20316, 'ai.json': 7279, 'news.json': 52, 'investo.db': 5283840}"
   ]
 }
