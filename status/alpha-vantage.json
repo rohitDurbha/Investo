@@ -1,76 +1,6 @@
 {
  "calls": [
   {
-   "at": "2026-12-29T04:15:20+00:00",
-   "what": "TIME_SERIES_DAILY AGG",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:15:33+00:00",
-   "what": "TIME_SERIES_DAILY BND",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:15:46+00:00",
-   "what": "TIME_SERIES_DAILY TLT",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:15:59+00:00",
-   "what": "TIME_SERIES_DAILY IEF",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:16:12+00:00",
-   "what": "TIME_SERIES_DAILY SHY",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:16:25+00:00",
-   "what": "TIME_SERIES_DAILY SGOV",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:16:38+00:00",
-   "what": "TIME_SERIES_DAILY LQD",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:16:51+00:00",
-   "what": "TIME_SERIES_DAILY HYG",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:17:04+00:00",
-   "what": "TIME_SERIES_DAILY TIP",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:17:17+00:00",
-   "what": "TIME_SERIES_DAILY MUB",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:17:30+00:00",
-   "what": "TIME_SERIES_DAILY BNDX",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:17:43+00:00",
-   "what": "TIME_SERIES_DAILY AAPL",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:17:56+00:00",
-   "what": "TIME_SERIES_DAILY MSFT",
-   "ok": true
-  },
-  {
-   "at": "2026-12-29T04:18:09+00:00",
-   "what": "TIME_SERIES_DAILY NVDA",
-   "ok": true
-  },
-  {
    "at": "2026-12-29T09:58:42+00:00",
    "what": "TIME_SERIES_DAILY AVGO",
    "ok": true
@@ -199,9 +129,14 @@
    "at": "2026-12-31T02:50:58+00:00",
    "what": "TIME_SERIES_DAILY XOM",
    "ok": true
+  },
+  {
+   "at": "2026-12-31T09:50:00+00:00",
+   "what": "TIME_SERIES_DAILY CVX",
+   "ok": true
   }
  ],
- "offset": 29,
+ "offset": 30,
  "closes": {
   "AAPL": {
    "fetched": "2026-12-29",
@@ -639,18 +574,18 @@
    }
   },
   "CVX": {
-   "fetched": "2026-12-25",
+   "fetched": "2026-12-31",
    "closes": {
-    "2026-12-11": 198.47,
-    "2026-12-14": 196.88,
-    "2026-12-15": 191.42,
     "2026-12-16": 192.81,
     "2026-12-17": 196.74,
     "2026-12-18": 200.57,
     "2026-12-21": 204.29,
     "2026-12-22": 208.29,
     "2026-12-23": 208.5,
-    "2026-12-24": 209.73
+    "2026-12-24": 209.73,
+    "2026-12-28": 213.21,
+    "2026-12-29": 215.13,
+    "2026-12-30": 213.12
    }
   },
   "O": {

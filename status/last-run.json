@@ -1,26 +1,24 @@
 {
-  "finished_at": "2026-12-31T02:52:01+00:00",
+  "finished_at": "2026-12-31T09:50:43+00:00",
   "pipeline": "success",
   "as_of": "2026-12-30",
   "synthetic": false,
   "sources": {
     "prices": "Yahoo Finance (yfinance)",
     "curve": "US Treasury",
-    "second_vendor": "Alpha Vantage (52 tickers cached, 6 requests this run)",
+    "second_vendor": "Alpha Vantage (52 tickers cached, 1 requests this run)",
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/52889154534",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/52942645920",
   "log_tail": [
-    "2026-12-31 02:49:48,618 ERROR ",
+    "2026-12-31 09:49:55,474 ERROR ",
     "1 Failed download:",
-    "2026-12-31 02:49:48,618 ERROR ['COST']: OperationalError('database is locked')",
-    "2026-12-31 02:49:53,488 INFO market: 53 tickers x 1508 days, curve from US Treasury",
-    "2026-12-31 02:51:00,039 INFO growth nav 1450909",
-    "2026-12-31 02:51:06,291 INFO income nav 487343",
-    "2026-12-31 02:51:07,130 INFO balanced nav 311901",
-    "2026-12-31 02:51:35,826 WARNING model nvidia/nemotron-3-ultra-550b-a55b:free returned no text",
-    "2026-12-31 02:51:36,263 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
-    "2026-12-31 02:52:01,182 INFO done in 135.8s, sizes {'market.json': 584275, 'curve.json': 104216, 'portfolio_growth.json': 479762, 'portfolio_income.json': 510394, 'portfolio_balanced.json': 360878, 'recon.json': 20709, 'ai.json': 6241, 'news.json': 52, 'investo.db': 5287936}"
+    "2026-12-31 09:49:55,474 ERROR ['VZ']: OperationalError('database is locked')",
+    "2026-12-31 09:50:00,182 INFO market: 53 tickers x 1508 days, curve from US Treasury",
+    "2026-12-31 09:50:03,636 INFO growth nav 1450909",
+    "2026-12-31 09:50:16,244 INFO income nav 487343",
+    "2026-12-31 09:50:18,166 INFO balanced nav 311901",
+    "2026-12-31 09:50:43,025 INFO done in 51.0s, sizes {'market.json': 584275, 'curve.json': 104216, 'portfolio_growth.json': 479762, 'portfolio_income.json': 510394, 'portfolio_balanced.json': 360878, 'recon.json': 20709, 'ai.json': 8175, 'news.json': 52, 'investo.db': 5287936}"
   ]
 }
