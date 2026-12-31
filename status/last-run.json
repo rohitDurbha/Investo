@@ -1,25 +1,26 @@
 {
-  "finished_at": "2026-12-30T09:53:15+00:00",
+  "finished_at": "2026-12-31T02:52:01+00:00",
   "pipeline": "success",
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "synthetic": false,
   "sources": {
     "prices": "Yahoo Finance (yfinance)",
     "curve": "US Treasury",
-    "second_vendor": "Alpha Vantage (52 tickers cached, 14 requests this run)",
+    "second_vendor": "Alpha Vantage (52 tickers cached, 6 requests this run)",
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/52724651328",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/52889154534",
   "log_tail": [
-    "2026-12-30 09:49:48,590 ERROR ",
+    "2026-12-31 02:49:48,618 ERROR ",
     "1 Failed download:",
-    "2026-12-30 09:49:48,590 ERROR ['IWM']: OperationalError('database is locked')",
-    "2026-12-30 09:49:54,245 INFO market: 53 tickers x 1507 days, curve from US Treasury",
-    "2026-12-30 09:52:44,857 INFO growth nav 1466670",
-    "2026-12-30 09:52:50,796 INFO income nav 489375",
-    "2026-12-30 09:52:51,590 INFO balanced nav 313423",
-    "2026-12-30 09:52:55,786 WARNING brief from nvidia/nemotron-3-ultra-550b-a55b:free looked like a template, discarded",
-    "2026-12-30 09:53:15,199 INFO done in 210.3s, sizes {'market.json': 583910, 'curve.json': 104147, 'portfolio_growth.json': 479518, 'portfolio_income.json': 510161, 'portfolio_balanced.json': 360736, 'recon.json': 20496, 'ai.json': 8744, 'news.json': 52, 'investo.db': 5292032}"
+    "2026-12-31 02:49:48,618 ERROR ['COST']: OperationalError('database is locked')",
+    "2026-12-31 02:49:53,488 INFO market: 53 tickers x 1508 days, curve from US Treasury",
+    "2026-12-31 02:51:00,039 INFO growth nav 1450909",
+    "2026-12-31 02:51:06,291 INFO income nav 487343",
+    "2026-12-31 02:51:07,130 INFO balanced nav 311901",
+    "2026-12-31 02:51:35,826 WARNING model nvidia/nemotron-3-ultra-550b-a55b:free returned no text",
+    "2026-12-31 02:51:36,263 WARNING model z-ai/glm-5.3:free returned 429: {\"error\":{\"message\":\"Provider returned error\",\"code\":429,\"metadata\":{\"raw\":\"z-ai/glm-5.3:free is temporarily rate-limited upstream. Please retry shortly, or add",
+    "2026-12-31 02:52:01,182 INFO done in 135.8s, sizes {'market.json': 584275, 'curve.json': 104216, 'portfolio_growth.json': 479762, 'portfolio_income.json': 510394, 'portfolio_balanced.json': 360878, 'recon.json': 20709, 'ai.json': 6241, 'news.json': 52, 'investo.db': 5287936}"
   ]
 }
