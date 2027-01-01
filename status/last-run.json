@@ -1,23 +1,25 @@
 {
-  "finished_at": "2027-01-01T02:52:57+00:00",
+  "finished_at": "2027-01-01T10:13:32+00:00",
   "pipeline": "success",
   "as_of": "2026-12-31",
   "synthetic": false,
   "sources": {
     "prices": "Yahoo Finance (yfinance)",
     "curve": "FRED",
-    "second_vendor": "Alpha Vantage (52 tickers cached, 8 requests this run), daily limit reached",
+    "second_vendor": "Alpha Vantage (52 tickers cached, 12 requests this run)",
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/53078255078",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/53123671533",
   "log_tail": [
-    "2027-01-01 02:50:47,608 WARNING curve source US Treasury failed: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?type=daily_treasury_yield_curve&field_tdr_date_value=2027&page&_format=csv",
-    "2027-01-01 02:50:53,572 INFO market: 53 tickers x 1509 days, curve from FRED",
-    "2027-01-01 02:52:24,732 WARNING Alpha Vantage stopped for this run: We have detected your API key as QO9VZKC3V6LFOBC8 and our standard API rate limit is 25 requests per day. Please subscribe to any of the premium plans at https:",
-    "2027-01-01 02:52:26,426 INFO growth nav 1436306",
-    "2027-01-01 02:52:33,779 INFO income nav 484586",
-    "2027-01-01 02:52:34,767 INFO balanced nav 309588",
-    "2027-01-01 02:52:57,805 INFO done in 134.6s, sizes {'market.json': 584663, 'curve.json': 104278, 'portfolio_growth.json': 479971, 'portfolio_income.json': 510700, 'portfolio_balanced.json': 361054, 'recon.json': 21123, 'ai.json': 8198, 'news.json': 52, 'investo.db': 5292032}"
+    "2027-01-01 10:10:09,118 ERROR ",
+    "1 Failed download:",
+    "2027-01-01 10:10:09,118 ERROR ['MRK']: OperationalError('database is locked')",
+    "2027-01-01 10:10:15,034 WARNING curve source US Treasury failed: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?type=daily_treasury_yield_curve&field_tdr_date_value=2027&page&_format=csv",
+    "2027-01-01 10:10:20,803 INFO market: 53 tickers x 1509 days, curve from FRED",
+    "2027-01-01 10:12:47,359 INFO growth nav 1436306",
+    "2027-01-01 10:12:59,999 INFO income nav 484586",
+    "2027-01-01 10:13:01,933 INFO balanced nav 309588",
+    "2027-01-01 10:13:31,962 INFO done in 205.6s, sizes {'market.json': 584663, 'curve.json': 104278, 'portfolio_growth.json': 479971, 'portfolio_income.json': 510700, 'portfolio_balanced.json': 361054, 'recon.json': 21110, 'ai.json': 7236, 'news.json': 52, 'investo.db': 5292032}"
   ]
 }
