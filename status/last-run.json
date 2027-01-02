@@ -1,25 +1,26 @@
 {
-  "finished_at": "2027-01-02T02:45:12+00:00",
+  "finished_at": "2027-01-02T09:36:19+00:00",
   "pipeline": "success",
   "as_of": "2026-12-31",
   "synthetic": false,
   "sources": {
     "prices": "Yahoo Finance (yfinance)",
     "curve": "FRED",
-    "second_vendor": "Alpha Vantage (52 tickers cached, 0 requests this run)",
+    "second_vendor": "Alpha Vantage (52 tickers cached, 8 requests this run)",
     "ai": "live"
   },
   "notes": [],
-  "run": "https://github.com/rohitDurbha/Investo/actions/runs/53237464314",
+  "run": "https://github.com/rohitDurbha/Investo/actions/runs/53278973172",
   "log_tail": [
-    "2027-01-02 02:44:06,879 ERROR ",
+    "2027-01-02 09:33:40,790 INFO Failed to create TzCache, reason: Error creating TzCache folder: '/home/runner/.cache/py-yfinance' reason: [Errno 17] File exists: '/home/runner/.cache/py-yfinance'. TzCache will not be used. Tip: You can direct cache to use a different location with 'set_tz_cache_location(mylocation)'",
+    "2027-01-02 09:33:43,518 ERROR ",
     "1 Failed download:",
-    "2027-01-02 02:44:06,879 ERROR ['BNDX']: OperationalError('database is locked')",
-    "2027-01-02 02:44:11,940 WARNING curve source US Treasury failed: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?type=daily_treasury_yield_curve&field_tdr_date_value=2027&page&_format=csv",
-    "2027-01-02 02:44:17,390 INFO market: 53 tickers x 1509 days, curve from FRED",
-    "2027-01-02 02:44:19,902 INFO growth nav 1436306",
-    "2027-01-02 02:44:31,667 INFO income nav 484586",
-    "2027-01-02 02:44:33,095 INFO balanced nav 309588",
-    "2027-01-02 02:45:12,295 INFO done in 68.5s, sizes {'market.json': 584663, 'curve.json': 104278, 'portfolio_growth.json': 479971, 'portfolio_income.json': 510700, 'portfolio_balanced.json': 361054, 'recon.json': 21109, 'ai.json': 7088, 'news.json': 52, 'investo.db': 5292032}"
+    "2027-01-02 09:33:43,518 ERROR ['BND']: OperationalError('database is locked')",
+    "2027-01-02 09:33:48,314 WARNING curve source US Treasury failed: 404 Client Error: Not Found for url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2027/all?type=daily_treasury_yield_curve&field_tdr_date_value=2027&page&_format=csv",
+    "2027-01-02 09:33:54,247 INFO market: 53 tickers x 1509 days, curve from FRED",
+    "2027-01-02 09:35:27,266 INFO growth nav 1436306",
+    "2027-01-02 09:35:36,228 INFO income nav 484586",
+    "2027-01-02 09:35:37,315 INFO balanced nav 309588",
+    "2027-01-02 09:36:18,878 INFO done in 158.3s, sizes {'market.json': 584663, 'curve.json': 104278, 'portfolio_growth.json': 479971, 'portfolio_income.json': 510700, 'portfolio_balanced.json': 361054, 'recon.json': 21108, 'ai.json': 9001, 'news.json': 52, 'investo.db': 5296128}"
   ]
 }
